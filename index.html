@@ -69,18 +69,21 @@
     top: 0;
     z-index: 100;
     
-    /* 1. Color de fondo con transparencia muy baja (0.1 o 0.2) */
-    background: rgba(0, 0, 0, 0.5); 
-    
-    /* 2. El efecto de desenfoque (Aumenta el px para más efecto 'glass') */
-    backdrop-filter: blur(15px) saturate(180%);
-    -webkit-backdrop-filter: blur(15px) saturate(180%); /* Para Safari */
-    
-    /* 3. Un borde muy sutil para dar sensación de grosor de vidrio */
-    border-bottom: 1px solid rgba(255, 255, 255, 0.1);
-    
-    /* 4. Sombra suave para despegarlo del fondo */
-    box-shadow: 0 4px 30px rgba(0, 0, 0, 0.1);
+    /* LIQUID GLASS: capa oscura + reflejo de luz que baja desde arriba */
+    background:
+        linear-gradient(180deg, rgba(255,255,255,0.18) 0%, rgba(255,255,255,0.04) 40%, rgba(255,255,255,0) 100%),
+        rgba(10, 10, 14, 0.45);
+
+    /* Más blur + saturación + un toque de brillo = efecto "vidrio líquido" */
+    backdrop-filter: blur(22px) saturate(210%) brightness(1.1);
+    -webkit-backdrop-filter: blur(22px) saturate(210%) brightness(1.1); /* Safari */
+
+    /* Borde de vidrio: filo de luz arriba y abajo */
+    border-bottom: 1px solid rgba(255, 255, 255, 0.2);
+    box-shadow:
+        inset 0 1px 0 rgba(255,255,255,0.38),   /* filo de luz superior */
+        inset 0 -1px 0 rgba(255,255,255,0.06),
+        0 8px 32px rgba(0, 0, 0, 0.28);          /* despega del fondo */
     
     color: #fff;
 }
@@ -103,10 +106,14 @@
         .nav-links { display: flex; align-items: center; gap: 8px; }
         .nav-btn {
             padding: 8px 16px; border-radius: 999px; font-size: 13px; font-weight: 600;
-            background: rgba(255,255,255,0.1); color: #fff;
-            transition: all 0.2s;
+            background: linear-gradient(180deg, rgba(255,255,255,0.18), rgba(255,255,255,0.06));
+            color: #fff;
+            border: 1px solid rgba(255,255,255,0.18);
+            box-shadow: inset 0 1px 0 rgba(255,255,255,0.3), 0 2px 8px rgba(0,0,0,0.15);
+            transition: all 0.25s cubic-bezier(0.34, 1.4, 0.64, 1);
         }
-        .nav-btn:hover { background: rgba(255,255,255,0.2); }
+        .nav-btn:hover { background: linear-gradient(180deg, rgba(255,255,255,0.28), rgba(255,255,255,0.1)); transform: translateY(-1px) scale(1.04); }
+        .nav-btn:active { transform: scale(0.96); }
         .nav-btn.active { background: #fff; color: #000; }
         .cart-badge {
             display: inline-flex; align-items: center; justify-content: center;
@@ -176,6 +183,22 @@
         @media (min-width: 641px) {
             .mobile-controls { display: flex; align-items: center; }
             .mobile-toggle, .mobile-cart-btn { display: none; }
+        }
+
+        /* ===== NAVBAR: tablets y pantallas intermedias ===== */
+        .nav-btn { white-space: nowrap; }
+        .nav-links { flex-shrink: 0; }
+        @media (min-width: 641px) and (max-width: 900px) {
+            .navbar-inner { padding: 10px 4%; }
+            .navbar-logo span { display: none; }
+            .navbar-logo img { width: 56px; height: 56px; }
+            .nav-btn { padding: 8px 14px; }
+        }
+        @media (min-width: 901px) and (max-width: 1100px) {
+            .navbar-inner { padding: 10px 4%; }
+            .navbar-logo span { font-size: 15px; white-space: nowrap; }
+            .navbar-logo img { width: 60px; height: 60px; }
+            .nav-btn { padding: 8px 14px; }
         }
 
         /* ===== HERO ===== */
@@ -1062,17 +1085,22 @@
     z-index: 500;
     
     /* Efecto Vidrio Translúcido Oscuro */
-    background: rgba(0, 0, 0, 0.75); 
-    backdrop-filter: blur(16px) saturate(180%);
-    -webkit-backdrop-filter: blur(16px) saturate(180%);
-    border: 1px solid rgba(255, 255, 255, 0.15);
+    background:
+        linear-gradient(180deg, rgba(255,255,255,0.2) 0%, rgba(255,255,255,0.03) 55%, rgba(255,255,255,0.08) 100%),
+        rgba(10, 10, 14, 0.6);
+    backdrop-filter: blur(22px) saturate(210%) brightness(1.1);
+    -webkit-backdrop-filter: blur(22px) saturate(210%) brightness(1.1);
+    border: 1px solid rgba(255, 255, 255, 0.22);
     
     color: #fff; 
     padding: 14px 28px; 
     border-radius: 999px; /* Forma de píldora */
     font-size: 14px; 
     font-weight: 600; 
-    box-shadow: 0 10px 40px rgba(0,0,0,0.2);
+    box-shadow:
+        inset 0 1px 0 rgba(255,255,255,0.45),    /* filo de luz arriba */
+        inset 0 -6px 14px rgba(255,255,255,0.05), /* brillo interno abajo */
+        0 12px 40px rgba(0,0,0,0.3);
     
     display: flex;
     align-items: center;
@@ -1081,7 +1109,7 @@
     /* Animación de entrada desde el centro */
     transform: translate(-50%, 30px) scale(0.9); 
     opacity: 0; 
-    transition: all 0.4s cubic-bezier(0.23, 1, 0.32, 1); 
+    transition: all 0.55s cubic-bezier(0.34, 1.45, 0.64, 1); /* rebote tipo gota/gel */
     pointer-events: none;
 }
 .toast.show { 
@@ -1619,47 +1647,47 @@
 
 const products = [
 
-    { id: 1, name: "TV BOX 2+8G Time", price: 45000, isOffer: false, specs: "Con comando de voz y Xuper TV: Películas – Series – Futbol – etc...", img: "https://darkseagreen-cheetah-381757.hostingersite.com/wp-content/uploads/2025/11/tvbox-time.jpg", category: ["Hogar", "Electronica"] },
+    { id: 1, name: "TV BOX 2+8G Time", price: 45000, isOffer: false, outOfStock: false, specs: "Con comando de voz y Xuper TV: Películas – Series – Futbol – etc...", img: "https://oncealpormayor.com.ar/wp-content/uploads/2025/09/TVB-48021.jpg", category: ["Hogar", "Electronica"] },
 
-    { id: 2, name: "Proyector 3 en 1", price: 115000, isOffer: false, outOfStock: true, specs: "Proyector con juegos y apps instalados. Incluye Xuper TV, series, películas, canales, fútbol, todo gratis! Incluye 2 joysticks inalámbricos.", img: "https://darkseagreen-cheetah-381757.hostingersite.com/wp-content/uploads/2026/01/proyector.webp", video: "https://www.youtube.com/embed/rUXbaPKYeYE", category: ["Electronica", "Hogar"] },
+    { id: 2, name: "Ventilador Turbo 14\" - Star Trak", price: 45000, isOffer: false, outOfStock: false, specs: "", img: "https://http2.mlstatic.com/D_NQ_NP_938436-MLA106233962282_022026-O.webp", video: "https://www.youtube.com/embed/rUXbaPKYeYE", category: ["Electronica", "Verano"] },
 
     { id: 3, name: "Combo Auricular + Parlante Astronauta + Velador", price: 24000, isOffer: true, outOfStock: true, specs: "", img: "https://encrypted-tbn2.gstatic.com/images?q=tbn:ANd9GcQB59LwOW9z3dJk-CBJwcRuDktvbZq7ZymmJ1HpAgtfKmzB6q4L", images: ["https://acdn-us.mitiendanube.com/stores/001/131/056/products/ultrpod-25b69f8566aeed484017311936142468-640-0.webp", "https://http2.mlstatic.com/D_NQ_NP_958161-MLA99653095869_112025-O.webp", "https://http2.mlstatic.com/D_Q_NP_943437-MLA94687605859_102025-O.webp"], category: ["Infantil", "Auriculares", "Parlantes"] },
 
-    { id: 4, name: "Ventilador de Techo", price: 120000, isOffer: false, outOfStock: true, specs: "VENTILADOR DE TECHO C/LUZ CALIDA/FRIO 60W.", img: "https://darkseagreen-cheetah-381757.hostingersite.com/wp-content/uploads/2025/11/ventecho.jpg", category: "Hogar" },
+    { id: 4, name: "Ventilador c/Humidificador", price: 23000, isOffer: false, outOfStock: false, specs: "", img: "https://http2.mlstatic.com/D_NQ_NP_712454-MLA95403639560_102025-O.webp", images: ["https://reyesdeloeste.com.ar/Image/0/700_700-FA1018_2.jpg", "https://reyesdeloeste.com.ar/Image/0/700_700-FA1018_1.jpg"], category: ["Verano", "Electronica"] },
 
-    { id: 5, name: "Taza Infusión y Mezclador Recargable", price: 12500, isOffer: false, outOfStock: false, specs: "(Ingresan por Pedido).", img: "https://http2.mlstatic.com/D_Q_NP_837557-MLA86057134583_062025-O.webp", category: ["Electronica", "Hogar"] },
+    { id: 5, name: "Taza Infusión y Mezclador Recargable", price: 12500, isOffer: false, outOfStock: true, specs: "(Ingresan por Pedido).", img: "https://http2.mlstatic.com/D_Q_NP_837557-MLA86057134583_062025-O.webp", category: ["Electronica", "Hogar"] },
 
-    { id: 6, name: "Auricular Bluetooth con Pantalla", price: 18000, isOffer: false, outOfStock: false, specs: "", img: "https://darkseagreen-cheetah-381757.hostingersite.com/wp-content/uploads/2025/12/JK-610.jpg", video: "https://www.youtube.com/embed/P5NcNGh3k3g", category: ["Auriculares", "Electronica"] },
+    { id: 6, name: "Auricular Bluetooth con Pantalla", price: 18000, isOffer: false, outOfStock: true, specs: "", img: "https://riiing.com.ar/wp-content/uploads/2025/07/AYV0308BLA_01-1024x1024.png", video: "https://www.youtube.com/embed/P5NcNGh3k3g", category: ["Auriculares", "Electronica"] },
 
-    { id: 7, name: "Portacepillo Luz UV con Dispensador de Pasta", price: 11000, isOffer: false, outOfStock: false, specs: "Recargable Disponible en color negro.", img: "https://acdn-us.mitiendanube.com/stores/001/567/093/products/3_108dcfd7-dd89-49b2-904b-85846895e4ff-b1068e280c17e6a08917263206707694-640-0.webp", category: "Hogar" },
+    { id: 7, name: "Portacepillo Luz UV con Dispensador de Pasta", price: 11000, isOffer: false, outOfStock: true, specs: "Recargable Disponible en color negro.", img: "https://acdn-us.mitiendanube.com/stores/001/567/093/products/3_108dcfd7-dd89-49b2-904b-85846895e4ff-b1068e280c17e6a08917263206707694-640-0.webp", category: "Hogar" },
 
-    { id: 8, name: "Tapas de Silicona x 6", price: 4800, isOffer: false, specs: "Set x 6 tapas de silicona de distintos tamaños. Lo más práctico.", img: "https://http2.mlstatic.com/D_NQ_NP_732694-MLU75008658458_032024-O.webp", category: "Hogar" },
+    { id: 8, name: "Tapas de Silicona x 6", price: 4800, isOffer: false, outOfStock: true, specs: "Set x 6 tapas de silicona de distintos tamaños. Lo más práctico.", img: "https://http2.mlstatic.com/D_NQ_NP_732694-MLU75008658458_032024-O.webp", category: "Hogar" },
 
     { id: 9, name: "Super Valija para Pintar", price: 20000, isOffer: true, outOfStock: true, specs: "Somos de Villa Bosch. Tenemos stock disponible. Últimas !!!", img: "https://http2.mlstatic.com/D_957088-MLA106485750159_022026-C.jpg", category: "Infantil" },
 
-    { id: 10, name: "Calculadora Científica", price: 6500, isOffer: false, specs: "Calculadora Científica+ pilas.", img: "https://darkseagreen-cheetah-381757.hostingersite.com/wp-content/uploads/2026/01/calculadora.jpg", category: "Electronica" },
+    { id: 10, name: "Calculadora Científica", price: 6500, isOffer: false, outOfStock: false, specs: "Calculadora Científica+ pilas.", img: "https://images.fravega.com/f1000/0b3589f606b7d689bfa713d14ca31faa.jpg", category: "Electronica" },
 
-    { id: 11, name: "Mini Parlante Bluetooth", price: 8500, isOffer: true, outOfStock: true, specs: "", img: "https://darkseagreen-cheetah-381757.hostingersite.com/wp-content/uploads/2025/12/parlan-4led.webp", category: ["Electronica", "Parlantes"] },
+    { id: 11, name: "Conservadora Plegable Térmica", price: 21000, isOffer: true, outOfStock: false, specs: "", img: "https://reyesdeloeste.com.ar/Image/0/700_700-EL15_1.jpg", category: ["Verano"] },
 
-    { id: 12, name: "Soporte Móvil TV 14 a 42", price: 15000, isOffer: false, specs: "", img: "https://http2.mlstatic.com/D_NQ_NP_2X_816926-MLA100089974977_122025-F.webp", category: ["Soportes", "Hogar"] },
+    { id: 12, name: "Soporte Móvil TV 14 a 42", price: 15000, isOffer: false, outOfStock: true, specs: "", img: "https://http2.mlstatic.com/D_NQ_NP_2X_816926-MLA100089974977_122025-F.webp", category: ["Soportes", "Hogar"] },
 
-    { id: 13, name: "Balde Mopa Centrifugador 360⁰", price: 18000, isOffer: false, specs: "", img:"https://images.fravega.com/f500/52c38a58e79478a8fe902cbf518ce622.png", images: ["https://http2.mlstatic.com/D_NQ_NP_2X_902643-MLA82581799826_032025-F.webp", "https://encrypted-tbn1.gstatic.com/images?q=tbn:ANd9GcQwJ5CvAXVLcmlLDNvX5Mi6L6ivnoEkkX1-v1SNI7vhw4a5Z3ee"], category: "Hogar" },
+    { id: 13, name: "Balde Mopa Centrifugador 360⁰", price: 18000, isOffer: false, outOfStock: true, specs: "", img:"https://images.fravega.com/f500/52c38a58e79478a8fe902cbf518ce622.png", images: ["https://http2.mlstatic.com/D_NQ_NP_2X_902643-MLA82581799826_032025-F.webp", "https://encrypted-tbn1.gstatic.com/images?q=tbn:ANd9GcQwJ5CvAXVLcmlLDNvX5Mi6L6ivnoEkkX1-v1SNI7vhw4a5Z3ee"], category: "Hogar" },
 
-    { id: 14, name: "Tender de Ropa Vertical 50kg", price: 26000, isOffer: false, specs: "", img: "https://http2.mlstatic.com/D_NQ_NP_751618-MLA79909584834_102024-O.webp", category: "Hogar" },
+    { id: 14, name: "Tender de Ropa Vertical 50kg", price: 26000, isOffer: false, outOfStock: true, specs: "", img: "https://http2.mlstatic.com/D_NQ_NP_751618-MLA79909584834_102024-O.webp", category: "Hogar" },
 
-    { id: 15, name: "Inflador de Globos", price: 23000, isOffer: true, specs: "", img: "https://http2.mlstatic.com/D_NQ_NP_761487-MLA99564551334_122025-O.webp", category: "Infantil" },
+    { id: 15, name: "Inflador de Globos", price: 23000, isOffer: true, outOfStock: true, specs: "", img: "https://http2.mlstatic.com/D_NQ_NP_761487-MLA99564551334_122025-O.webp", category: "Infantil" },
 
     { id: 16, name: "Cuchara Coladora 29cm", price: 3500, isOffer: false, outOfStock: true, specs: "Ahora podes servir sopa y/o verduras por separado", img:"https://images.nexusapp.co/assets/ae/20/51/260363913.jpg", images: ["https://www.dspecialtystore.com/wp-content/uploads/2025/01/H10b3b82a383d44959ed5e59e2ef961efw.webp", "https://scontent.faep7-1.fna.fbcdn.net/v/t1.6435-9/122478377_3584366894916835_6878363035807118457_n.jpg?_nc_cat=109&ccb=1-7&_nc_sid=06a7ca&_nc_eui2=AeHsS7F1RCQvMrESCy8w0n4V41GiBzKNRDrjUaIHMo1EOsVVmSDX69CehztQWUqgiWA&_nc_ohc=TmngcDAH-84Q7kNvwE9sOAK&_nc_oc=Adq0bLCOxRzYWYQlKLVMm8t4Rsyvr0dSQ5-huAYB7IKa4p6-mPGhF5256bBbkBlpdMH5wE2rk-KgjLkxZ1Pm6A-n&_nc_zt=23&_nc_ht=scontent.faep7-1.fna&_nc_gid=7CnHKuGKTTjYN2Lq-qjU0Q&_nc_ss=7a3a8&oh=00_Af3yGPcJpgzxopffqWK8VuhAy6rz2h3JLmIRocFY423WcQ&oe=69FF6E36"], category: "Hogar" },
 
-    { id: 17, name: "Soporte para Espejo Retrovisor", price: 4500, isOffer: true, specs: "", img: "https://acdn-us.mitiendanube.com/stores/477/775/products/ogvjkswrgjgporjw-fd657cf11747f409da16980906830521-1024-1024.webp", category: ["Soportes", "Hogar"] },
+    { id: 17, name: "Soporte para Espejo Retrovisor", price: 4500, isOffer: true, outOfStock: false, specs: "", img: "https://acdn-us.mitiendanube.com/stores/477/775/products/ogvjkswrgjgporjw-fd657cf11747f409da16980906830521-1024-1024.webp", category: ["Soportes", "Hogar"] },
 
-    { id: 18, name: "Soporte para Notebook y Tablet P2", price: 6000, isOffer: false, specs: "", img: "https://http2.mlstatic.com/D_NQ_NP_783501-MLA47857378138_102021-O.webp", images: ["https://http2.mlstatic.com/D_NQ_NP_693134-MLA83439914618_042025-O.webp"], category: ["Electronica", "Soportes"] },
+    { id: 18, name: "Soporte para Notebook y Tablet P2", price: 6000, isOffer: false, outOfStock: false, specs: "", img: "https://http2.mlstatic.com/D_NQ_NP_783501-MLA47857378138_102021-O.webp", images: ["https://http2.mlstatic.com/D_NQ_NP_693134-MLA83439914618_042025-O.webp"], category: ["Electronica", "Soportes"] },
 
     { id: 19, name: "Set de Molinillo Madera, Salero y Pimentero", price: 11000, isOffer: false, outOfStock: true, specs: "", img: "https://http2.mlstatic.com/D_NQ_NP_647079-MLA77817102643_072024-O.webp", category: ["Hogar"] },
 
-    { id: 20, name: "Pava Eléctrica Plegable", price: 19000, isOffer: false, outOfStock: false, specs: "(Por Pedido) <br> Pava Eléctrica Plegable Ideal para Viaje, una solución práctica y eficiente para tus aventuras. Con una capacidad de 600ml, es perfecta para preparar café o mate  en cualquier lugar. Su diseño compacto y ligero la hace fácil de transportar, ideal para cualquier viaje", img: "https://http2.mlstatic.com/D_NQ_NP_825751-MLA95633512196_102025-O.webp", category: ["Hogar"] },
+    { id: 20, name: "Pava Eléctrica Plegable", price: 19000, isOffer: false, outOfStock: true, specs: "(Por Pedido) <br> Pava Eléctrica Plegable Ideal para Viaje, una solución práctica y eficiente para tus aventuras. Con una capacidad de 600ml, es perfecta para preparar café o mate  en cualquier lugar. Su diseño compacto y ligero la hace fácil de transportar, ideal para cualquier viaje", img: "https://http2.mlstatic.com/D_NQ_NP_825751-MLA95633512196_102025-O.webp", category: ["Hogar"] },
 
-    { id: 21, name: "Pizarra LED Neon USB 30 × 20", price: 12000, isOffer: false, specs: "", img: "https://http2.mlstatic.com/D_NQ_NP_825603-MLA101159527877_122025-O.webp", category: ["Infantil"] },
+    { id: 21, name: "Pizarra LED Neon USB 30 × 20", price: 12000, isOffer: false, outOfStock: false, specs: "", img: "https://http2.mlstatic.com/D_NQ_NP_825603-MLA101159527877_122025-O.webp", category: ["Infantil"] },
 
     { id: 22, name: "Organizador Multifuncional P/ Baño", price: 5500, isOffer: true, outOfStock: true, specs: "", img: "https://http2.mlstatic.com/D_NQ_NP_2X_644268-MLA79993731546_102024-F.webp", category: ["Hogar"] },
 
@@ -1669,43 +1697,43 @@ const products = [
 
     { id: 25, name: "Sofa Inflable 116cm x 98cm x 83 cm", price: 35000, isOffer: false, outOfStock: true, specs: "Con apoyapies de 62cm x 62 cm x 31cm <br> Incluye inflador de pie", img: "https://http2.mlstatic.com/D_NQ_NP_718294-MLA86028238326_062025-O.webp", category: ["Hogar"] },
 
-    { id: 26, name: "Auriculares Bolsita", price: 3500, isOffer: false, specs: "", img: "https://http2.mlstatic.com/D_NQ_NP_665171-MLA92675856009_092025-O.webp", category: ["Auriculares"] },
+    { id: 26, name: "Auriculares Bolsita", price: 3500, isOffer: false, outOfStock: false, specs: "", img: "https://http2.mlstatic.com/D_NQ_NP_665171-MLA92675856009_092025-O.webp", category: ["Auriculares"] },
 
-    { id: 27, name: "Auricular Bolsita Time M/L", price: 3500, isOffer: false, specs: "", img: "https://http2.mlstatic.com/D_NQ_NP_716376-MLA97025350731_112025-O.webp", category: ["Auriculares"] },
+    { id: 27, name: "Auricular Bolsita Time M/L", price: 3500, isOffer: false, outOfStock: false, specs: "", img: "https://http2.mlstatic.com/D_NQ_NP_716376-MLA97025350731_112025-O.webp", category: ["Auriculares"] },
 
     { id: 28, name: "Proyector LED ULTRA HD", price: 80000, isOffer: false, outOfStock: true, specs: "", img: "https://http2.mlstatic.com/D_NQ_NP_834810-MLA85558716745_062025-O.webp", video: "https://www.youtube.com/embed/rUXbaPKYeYE", category: ["Hogar", "Electronica"] },
 
-    { id: 29, name: "Cargador Rápido. Tipo C. 45w + 20w", price: 15000, isOffer: false, specs: "Marca Time", img: "https://http2.mlstatic.com/D_NQ_NP_928761-MLA95527063900_102025-O.webp", category: ["Cables y Adaptadores"] },
+    { id: 29, name: "Cargador Rápido. Tipo C. 45w + 20w", price: 15000, isOffer: false, outOfStock: false, specs: "Marca Time", img: "https://http2.mlstatic.com/D_NQ_NP_928761-MLA95527063900_102025-O.webp", category: ["Cables y Adaptadores"] },
 
-    { id: 30, name: "Inflador", price: 6500, isOffer: false, specs: "Inflador con pico para ruedas y pico para pelotas.", img: "https://http2.mlstatic.com/D_NQ_NP_911733-MLA83441574562_042025-O.webp", images: ["https://http2.mlstatic.com/D_NQ_NP_688336-MLA96618237117_102025-O.webp"], category: ["Hogar"] },
+    { id: 30, name: "Inflador", price: 6500, isOffer: false, outOfStock: true, specs: "Inflador con pico para ruedas y pico para pelotas.", img: "https://http2.mlstatic.com/D_NQ_NP_911733-MLA83441574562_042025-O.webp", images: ["https://http2.mlstatic.com/D_NQ_NP_688336-MLA96618237117_102025-O.webp"], category: ["Hogar"] },
 
-    { id: 31, name: "Tira LED 50x50", price: 13000, isOffer: false, specs: "", img: "https://http2.mlstatic.com/D_NQ_NP_909336-MLA96402140577_102025-O.webp", images: ["https://http2.mlstatic.com/D_NQ_NP_901014-MLA82327399244_022025-O.webp"], category: ["Luces"] },
+    { id: 31, name: "Tira LED 50x50", price: 13000, isOffer: false, outOfStock: false, specs: "", img: "https://http2.mlstatic.com/D_NQ_NP_909336-MLA96402140577_102025-O.webp", images: ["https://http2.mlstatic.com/D_NQ_NP_901014-MLA82327399244_022025-O.webp"], category: ["Luces"] },
 
-    { id: 32, name: "Lámpara Velador Proyector de Estrellas", price: 9500, isOffer: false, specs: "Proyector de estrellas giratorio con varios colores de luz. <br> Se puede usar con un color fijo o que vaya cambiando de colores.", img: "https://dcdn-us.mitiendanube.com/stores/674/724/products/star-master-21-b0ca48f34004e7de9f15406113159174-1024-1024.webp", images: ["https://http2.mlstatic.com/D_NQ_NP_623997-MLA107518491767_022026-O.webp"], category: ["Luces"] },
+    { id: 32, name: "Lámpara Velador Proyector de Estrellas", price: 9500, isOffer: false, outOfStock: true, specs: "Proyector de estrellas giratorio con varios colores de luz. <br> Se puede usar con un color fijo o que vaya cambiando de colores.", img: "https://dcdn-us.mitiendanube.com/stores/674/724/products/star-master-21-b0ca48f34004e7de9f15406113159174-1024-1024.webp", images: ["https://http2.mlstatic.com/D_NQ_NP_623997-MLA107518491767_022026-O.webp"], category: ["Luces"] },
 
     { id: 33, name: "Batidora de 7 Velocidades", price: 19000, isOffer: false, outOfStock: true, specs: "", img: "https://encrypted-tbn2.gstatic.com/images?q=tbn:ANd9GcTmCLle1t9PBnpw5pbvMLO7KI4gelxVWdZsXRPUDUOUtusXE44I", category: ["Hogar"] },
 
-    { id: 34, name: "Liston LED con Tecla", price: 13000, isOffer: false, specs: "Ideal para iluminar tu mesada y tambien tan versatil que lo podes colocar donde necesites una mejor iluminacion. <br> 60cm 9w $9500 <br> 90cm 12w $11000 <br> 120cm 18w $13000", img: "https://http2.mlstatic.com/D_NQ_NP_967840-MLU78801139759_082024-O.webp", images: ["https://http2.mlstatic.com/D_NQ_NP_966952-MLU74983232604_032024-O.webp", "https://http2.mlstatic.com/D_NQ_NP_782726-MLU78047383739_072024-O.webp", "https://http2.mlstatic.com/D_NQ_NP_895356-MLA81445976633_122024-O.webp", "https://www.eclairage-design.com/14258-large_default/tira-de-led-t5-31-cm-para-mueble-de-cocina-conectable-4000k.jpg"], category: ["Luces"] },
+    { id: 34, name: "Liston LED con Tecla", price: 13000, isOffer: false, outOfStock: true, specs: "Ideal para iluminar tu mesada y tambien tan versatil que lo podes colocar donde necesites una mejor iluminacion. <br> 60cm 9w $9500 <br> 90cm 12w $11000 <br> 120cm 18w $13000", img: "https://http2.mlstatic.com/D_NQ_NP_967840-MLU78801139759_082024-O.webp", images: ["https://http2.mlstatic.com/D_NQ_NP_966952-MLU74983232604_032024-O.webp", "https://http2.mlstatic.com/D_NQ_NP_782726-MLU78047383739_072024-O.webp", "https://http2.mlstatic.com/D_NQ_NP_895356-MLA81445976633_122024-O.webp", "https://www.eclairage-design.com/14258-large_default/tira-de-led-t5-31-cm-para-mueble-de-cocina-conectable-4000k.jpg"], category: ["Luces"] },
 
-    { id: 35, name: "Funda Económica para Bici/Moto", price: 7000, isOffer: false, specs: "Protege tu vehículo de la lluvia sol polvo etc", img: "https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcQjNTlBAexaCnc5TIlifxnaKyBYYfUzMf2A9KhhCm7_aMTICGlM", category: ["Hogar"] },
+    { id: 35, name: "Funda Económica para Bici/Moto", price: 7000, isOffer: false, outOfStock: false, specs: "Protege tu vehículo de la lluvia sol polvo etc", img: "https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcQjNTlBAexaCnc5TIlifxnaKyBYYfUzMf2A9KhhCm7_aMTICGlM", category: ["Hogar"] },
 
-    { id: 36, name: "Cámara Wifi Video Llamada", price: 32000, isOffer: false, specs: "El audio e imagen bidireccional facilita la comunicación a través de la cámara, permitiendo escuchar y hablar, además de realizar videollamadas.", img: "https://http2.mlstatic.com/D_NQ_NP_837372-MLA92687545995_092025-O.webp", video: "https://www.youtube.com/embed/VvEt7gHOqfU?si=YffPbDNdiD59uxbn", category: ["Hogar", "Electronica"] },
+    { id: 36, name: "Cámara Wifi Video Llamada", price: 32000, isOffer: false, outOfStock: true, specs: "El audio e imagen bidireccional facilita la comunicación a través de la cámara, permitiendo escuchar y hablar, además de realizar videollamadas.", img: "https://http2.mlstatic.com/D_NQ_NP_837372-MLA92687545995_092025-O.webp", video: "https://www.youtube.com/embed/VvEt7gHOqfU?si=YffPbDNdiD59uxbn", category: ["Hogar", "Electronica"] },
 
-    { id: 37, name: "Saca Pelusas", price: 9500, isOffer: false, specs: "Excelente cepillo quita pelusas y pelos de mascotas", img: "https://http2.mlstatic.com/D_NQ_NP_994426-CBT108641349886_032026-O.webp", video: "https://youtu.com/embed/CJRuAFAQXnE", category: ["Hogar"] },
+    { id: 37, name: "Saca Pelusas", price: 9500, isOffer: false, outOfStock: true, specs: "Excelente cepillo quita pelusas y pelos de mascotas", img: "https://http2.mlstatic.com/D_NQ_NP_994426-CBT108641349886_032026-O.webp", video: "https://youtu.com/embed/CJRuAFAQXnE", category: ["Hogar"] },
 
-    { id: 38, name: "Timbre inalámbrico", price: 8500, isOffer: false, specs: "32 tonos. 50 metros de alcance en espacio abierto. El pulsador incluye una pila 23A, el receptor utiliza 2 pilas AAA. Precio sin pilas.", img: "https://d22fxaf9t8d39k.cloudfront.net/aec4839f4645fbc68c92dc268bdb20cf5320983e65799cf81b80d2dffc7cd6396442.jpg", category: ["Hogar"] },
+    { id: 38, name: "Timbre inalámbrico", price: 8500, isOffer: false, outOfStock: true, specs: "32 tonos. 50 metros de alcance en espacio abierto. El pulsador incluye una pila 23A, el receptor utiliza 2 pilas AAA. Precio sin pilas.", img: "https://d22fxaf9t8d39k.cloudfront.net/aec4839f4645fbc68c92dc268bdb20cf5320983e65799cf81b80d2dffc7cd6396442.jpg", category: ["Hogar"] },
 
-    { id: 39, name: "Control Aire Acondicionado", price: 6000, isOffer: false, specs: "Control universal... excelente calidad.", img: "https://http2.mlstatic.com/D_NQ_NP_922366-MLA48822052768_012022-O.webp", category: ["Hogar"] },
+    { id: 39, name: "Control Aire Acondicionado", price: 6000, isOffer: false, outOfStock: false, specs: "Control universal... excelente calidad.", img: "https://http2.mlstatic.com/D_NQ_NP_922366-MLA48822052768_012022-O.webp", category: ["Hogar"] },
 
-    { id: 40, name: "Adaptador portalamparas", price: 2800, isOffer: false, specs: "Adaptador para focos con interruptor de encendido. Las patas se giran según sea conveniente.", img: "https://encrypted-tbn3.gstatic.com/images?q=tbn:ANd9GcTnpx1Jy-LNLlNGqM3MqvpATqqtxbbyc9AbrMsYASIgiXKcN2Bi", category: ["Cables y Adaptadores"] },
+    { id: 40, name: "Adaptador portalamparas", price: 2800, isOffer: false, outOfStock: false, specs: "Adaptador para focos con interruptor de encendido. Las patas se giran según sea conveniente.", img: "https://encrypted-tbn3.gstatic.com/images?q=tbn:ANd9GcTnpx1Jy-LNLlNGqM3MqvpATqqtxbbyc9AbrMsYASIgiXKcN2Bi", category: ["Cables y Adaptadores"] },
 
-    { id: 41, name: "Bicicleta 2.0 Pro Mountain Bike", price: 260000, isOffer: false, outOfStock: true, specs: "Rodado 29 21 Vel Shimano Freno Disco <br> (Consultar colores y talles disponibles).", img: "https://acdn-us.mitiendanube.com/stores/006/281/009/products/2502271416075526-a-05df3ac13c3caa314a17539907078295-640-0.webp", images: ["https://acdn-us.mitiendanube.com/stores/006/281/009/products/2502191317291214-a-2adc0b4e74e724612f17539900801641-640-0.webp", "https://acdn-us.mitiendanube.com/stores/006/281/009/products/2501231413406723-a-7899a0c0c40e8fa79a17539904061515-640-0.webp", "https://acdn-us.mitiendanube.com/stores/006/281/009/products/2501231413177635-a-c74172cce4a68ce04c17539907559346-640-0.webp", "https://acdn-us.mitiendanube.com/stores/006/281/009/products/5-hombre-a5bf44580b6c43720f17605333614572-640-0.webp", "https://acdn-us.mitiendanube.com/stores/006/281/009/products/4-hombre-39c7e91e334086584817605333565658-640-0.webp", "https://acdn-us.mitiendanube.com/stores/006/281/009/products/1-3f5cfd7c897a9c5c1917605333660857-640-0.webp"], category: ["Deporte"] },
+    { id: 41, name: "Bicicleta 2.0 Pro Mountain Bike", price: 260000, isOffer: false, outOfStock: true, specs: "Rodado 29 21 Vel Shimano Freno Disco <br> (Consultar colores y talles disponibles).", img: "https://acdn-us.mitiendanube.com/stores/006/281/009/products/2502271416075526-a-05df3ac13c3caa314a17539907078295-640-0.webp", images: ["https://acdn-us.mitiendanube.com/stores/006/281/009/products/2502191317291214-a-2adc0b4e74e724612f17539900801641-640-0.webp", "https://acdn-us.mitiendanube.com/stores/006/281/009/products/2501231413406723-a-7899a0c0c40e8fa79a17539904061515-640-0.webp", "https://acdn-us.mitiendanube.com/stores/006/281/009/products/2501231413177635-a-c74172cce4a68ce04c17539907559346-640-0.webp", "https://acdn-us.mitiendanube.com/stores/006/281/009/products/5-hombre-a5bf44580b6c43720f17605333614572-640-0.webp", "https://acdn-us.mitiendanube.com/stores/006/281/009/products/4-hombre-39c7e91e334086584817605333565658-640-0.webp", "https://acdn-us.mitiendanube.com/stores/006/281/009/products/1-3f5cfd7c897a9c5c1917605333660857-640-0.webp"], category: ["Verano"] },
 
-    { id: 42, name: "Bicicleta 1.0 Pro Mountain Bike", price: 250000, isOffer: false, outOfStock: true, specs: "Rodado 29 21 Vel Freno Disco Suspension Delantera <br> (Consultar colores y talles disponibles).", img: "https://acdn-us.mitiendanube.com/stores/006/281/009/products/7-copia-6807a592665486dee017623601875283-1024-1024.webp", images: ["https://acdn-us.mitiendanube.com/stores/006/281/009/products/4-copia-7bd8693e072104a9b917623602381745-640-0.webp", "https://acdn-us.mitiendanube.com/stores/006/281/009/products/10-copia-c0a210442a838b7a3617623602408988-640-0.webp", "https://acdn-us.mitiendanube.com/stores/006/281/009/products/4-hombre-ec6438e3de73cf325717631221588463-640-0.webp", "https://acdn-us.mitiendanube.com/stores/006/281/009/products/5-hombre-3800fc1aaa0e15745117631221653939-640-0.webp", "https://acdn-us.mitiendanube.com/stores/006/281/009/products/1-6ffb7b3ab9ed26f3a417631221463579-640-0.webp"], category: ["Deporte"] },
+    { id: 42, name: "Bicicleta 1.0 Pro Mountain Bike", price: 250000, isOffer: false, outOfStock: true, specs: "Rodado 29 21 Vel Freno Disco Suspension Delantera <br> (Consultar colores y talles disponibles).", img: "https://acdn-us.mitiendanube.com/stores/006/281/009/products/7-copia-6807a592665486dee017623601875283-1024-1024.webp", images: ["https://acdn-us.mitiendanube.com/stores/006/281/009/products/4-copia-7bd8693e072104a9b917623602381745-640-0.webp", "https://acdn-us.mitiendanube.com/stores/006/281/009/products/10-copia-c0a210442a838b7a3617623602408988-640-0.webp", "https://acdn-us.mitiendanube.com/stores/006/281/009/products/4-hombre-ec6438e3de73cf325717631221588463-640-0.webp", "https://acdn-us.mitiendanube.com/stores/006/281/009/products/5-hombre-3800fc1aaa0e15745117631221653939-640-0.webp", "https://acdn-us.mitiendanube.com/stores/006/281/009/products/1-6ffb7b3ab9ed26f3a417631221463579-640-0.webp"], category: ["Verano"] },
 
-    { id: 43, name: "Barra Dominadas Pared", price: 65000, isOffer: false, outOfStock: true, specs: "Crossfit Paralela 200k Iron Bar", img: "https://acdn-us.mitiendanube.com/stores/006/281/009/products/d-c3e267e3d426ff842417655488958710-1024-1024.webp", images: ["https://acdn-us.mitiendanube.com/stores/006/281/009/products/d_nq_np_2x_985460-mla100665471970_122025-f-57c17472ac5852794617655488963009-640-0.webp"], category: ["Deporte"] },
+    { id: 43, name: "Barra Dominadas Pared", price: 65000, isOffer: false, outOfStock: true, specs: "Crossfit Paralela 200k Iron Bar", img: "https://acdn-us.mitiendanube.com/stores/006/281/009/products/d-c3e267e3d426ff842417655488958710-1024-1024.webp", images: ["https://acdn-us.mitiendanube.com/stores/006/281/009/products/d_nq_np_2x_985460-mla100665471970_122025-f-57c17472ac5852794617655488963009-640-0.webp"], category: ["Verano"] },
 
-    { id: 44, name: "Kit Mancuernas Y Barra", price: 65000, isOffer: false, outOfStock: true, specs: "ope A Rosca 25 Kg Discos Pvc Force Pack 25", img: "https://acdn-us.mitiendanube.com/stores/006/281/009/products/01-cb0c4a15a0651f447317614047110994-1024-1024.webp", images: ["https://acdn-us.mitiendanube.com/stores/006/281/009/products/07-d43f5fb5abc15e194717614047307701-640-0.webp", "https://acdn-us.mitiendanube.com/stores/006/281/009/products/08-0283229fc3f9ccd87417614047339445-640-0.webp"], category: ["Deporte"] },
+    { id: 44, name: "Kit Mancuernas Y Barra", price: 65000, isOffer: false, outOfStock: true, specs: "ope A Rosca 25 Kg Discos Pvc Force Pack 25", img: "https://acdn-us.mitiendanube.com/stores/006/281/009/products/01-cb0c4a15a0651f447317614047110994-1024-1024.webp", images: ["https://acdn-us.mitiendanube.com/stores/006/281/009/products/07-d43f5fb5abc15e194717614047307701-640-0.webp", "https://acdn-us.mitiendanube.com/stores/006/281/009/products/08-0283229fc3f9ccd87417614047339445-640-0.webp"], category: ["Verano"] },
 
     { id: 45, name: "Kit Térmico Cuello Cordon + Guantes Primera Piel", price: 10000, isOffer: false, outOfStock: true, specs: "", img: "https://acdn-us.mitiendanube.com/stores/006/281/009/products/sin-titulo-1-46035953e994e7386317585530071957-1024-1024.webp", category: ["Invierno"] },
 
@@ -1739,21 +1767,21 @@ const products = [
 
     { id: 60, name: "Humidificador con luces", price: 9500, isOffer: true, outOfStock: true, specs: "Proyecta galaxia.", img: "https://baibao.com.ar/wp-content/uploads/2025/06/fb201716a4238c567f5cb233c9ae92d91c5e830d_original-Photoroom.jpg", images: ["https://http2.mlstatic.com/D_NQ_NP_932570-MLA87031745500_072025-O.webp", "https://http2.mlstatic.com/D_NQ_NP_805924-MLV81313672523_122024-O.webp"], video: "https://www.youtube.com/embed/ybX7bWxTvW4", category: ["Hogar"] },
 
-    { id: 61, name: "Pelota Mundial N°5 FIFA", price: 9000, isOffer: true, outOfStock: true, specs: "", img: "https://http2.mlstatic.com/D_NQ_NP_689132-MLA93300217531_092025-O.webp", images: ["https://http2.mlstatic.com/D_NQ_NP_926277-MLA101687787744_122025-O.webp", "https://assets.adidas.com/images/w_600,f_auto,q_auto/14165d04c80b4a769d4b667f9c878666_9366/Pelota_Trionda_Competition_Copa_Mundial_de_la_FIFA_26tm_Blanco_JD8031_44_detail.jpg"], category: ["Deporte", "Infantil"] },
+    { id: 61, name: "Parasol para Auto Portátil", price: 13000, isOffer: false, outOfStock: false, specs: "", img: "https://impotekno.com/fotos/CU-2591.jpg", category: ["Hogar"] },
 
     { id: 62, name: "Vaso Térmico", price: 17000, isOffer: true, outOfStock: true, specs: "", img: "https://http2.mlstatic.com/D_NQ_NP_800184-CBT93126100604_092025-O.webp", images: ["https://tu-vendes.sfo3.digitaloceanspaces.com/products/2963_2963-fp-webp.webp", "https://i0.wp.com/recargasrafaela.com.ar/wp-content/uploads/2025/04/vaso_quencher_02.jpg?fit=800,800&ssl=1", "https://acdn-us.mitiendanube.com/stores/741/031/products/5-a63bd44cca7562e5ea17737572818359-1024-1024.webp"], category: ["Hogar"] },
 
-    { id: 63, name: "Joystick PS4", price: 27000, isOffer: false, specs: "", img: "https://greemos.com.ar/wp-content/uploads/12098.jpg", category: ["Electronica", "Infantil"] },
+    { id: 63, name: "Joystick PS4", price: 27000, isOffer: false, outOfStock: true, specs: "", img: "https://greemos.com.ar/wp-content/uploads/12098.jpg", category: ["Electronica", "Infantil"] },
 
-    { id: 64, name: "Joystick PS3", price: 16000, isOffer: false, specs: "", img: "https://encrypted-tbn2.gstatic.com/images?q=tbn:ANd9GcTVL6I1lkeMLedYoPnPCuObPt2Peas8lxvGkZCelr-aqK5hH_4-", category: ["Electronica", "Infantil"] },
+    { id: 64, name: "Joystick PS3", price: 16000, isOffer: false, outOfStock: false, specs: "", img: "https://encrypted-tbn2.gstatic.com/images?q=tbn:ANd9GcTVL6I1lkeMLedYoPnPCuObPt2Peas8lxvGkZCelr-aqK5hH_4-", category: ["Electronica", "Infantil"] },
 
     { id: 65, name: "Luz Inteligente De Inducción", price: 9500, isOffer: false, outOfStock: true, specs: "Transforma tus espacios con la Luz Inteligente de Inducción Nocturna para Hogar con Sensor. Esta lámpara de pared, diseñada para ofrecer una luz cálida y acogedora, es ideal para iluminar pasillos, escaleras o cualquier rincón que necesite un toque de calidez y seguridad. <br> La lámpara es completamente inalámbrica y recargable, lo que facilita su instalación en cualquier lugar de tu hogar.", img: "https://http2.mlstatic.com/D_NQ_NP_2X_622104-MLA110084130153_042026-F.webp", images: ["https://http2.mlstatic.com/D_NQ_NP_2X_631594-MLA94803796404_102025-F.webp"], video: "https://www.youtube.com/embed/0bLNWNlvmek", category: ["Luces"] },
 
-    { id: 66, name: "Cable 4 en 1 Reforzado", price: 4500, isOffer: false, specs: "", img: "https://http2.mlstatic.com/D_NQ_NP_731246-MLA104027512497_012026-O.webp", images: ["https://acdn-us.mitiendanube.com/stores/001/050/433/products/cableronpinreforzado4en1multifichaa-580b061330161fedf117719738520141-480-0.webp", "https://www.mink.com.ar/qloud/ryr/fotos/24747-1.jpg"], category: ["Cables y Adaptadores"] },
+    { id: 66, name: "Cable 4 en 1 Reforzado", price: 4500, isOffer: false, outOfStock: false, specs: "", img: "https://http2.mlstatic.com/D_NQ_NP_731246-MLA104027512497_012026-O.webp", images: ["https://acdn-us.mitiendanube.com/stores/001/050/433/products/cableronpinreforzado4en1multifichaa-580b061330161fedf117719738520141-480-0.webp", "https://www.mink.com.ar/qloud/ryr/fotos/24747-1.jpg"], category: ["Cables y Adaptadores"] },
 
-    { id: 67, name: "Estante Recto c/Ganchos", price: 12000, isOffer: false, specs: "", img: "https://cdn.v2.tiendanegocio.com/gallery/21069/img_21069_dpku6bydme69cnp1.png?class=sm", category: ["Hogar"] },
+    { id: 67, name: "Estante Recto c/Ganchos", price: 12000, isOffer: false, outOfStock: true, specs: "", img: "https://cdn.v2.tiendanegocio.com/gallery/21069/img_21069_dpku6bydme69cnp1.png?class=sm", category: ["Hogar"] },
 
-    { id: 68, name: "Estante Esquinero c/Autoadhesivo", price: 8000, isOffer: false, specs: "26cm = $9.000 <br> 24cm = $8.000", img: "https://http2.mlstatic.com/D_NQ_NP_662454-CBT105073739821_012026-O.webp", category: ["Hogar"] },
+    { id: 68, name: "Estante Esquinero c/Autoadhesivo", price: 8000, isOffer: false, outOfStock: true, specs: "26cm = $9.000 <br> 24cm = $8.000", img: "https://http2.mlstatic.com/D_NQ_NP_662454-CBT105073739821_012026-O.webp", category: ["Hogar"] },
 
     { id: 69, name: "Bota de Silicona cubre Calzado", price:5500, isOffer: false, outOfStock: true, specs: "", img: "https://sc04.alicdn.com/kf/H537a312356c64a62b5c3459b5939c740d.png", category: ["Hogar"] },
 
@@ -1787,7 +1815,7 @@ const products = [
 
     { id: 84, name: "Campera Inflable Con Capucha Corderito Mujer", price: 36000, isOffer: false, outOfStock: true, specs: "Talles: S - M - L - XL - XXL. <br> La Campera Simil Pluma está diseñada para ofrecerte abrigo, comodidad y estilo en la temporada Otoño/Invierno. Confeccionada con materiales de alta calidad y corderito en el interior, proporciona un aislamiento térmico superior sin perder ligereza. <br> Su diseño importado y de calidad premium garantiza durabilidad y un excelente calce. La combinación de simil pluma, poliéster y corderito ofrece una textura suave y confortable, ideal para el uso diario. Además, su capucha integrada y bolsillos con cierre brindan mayor practicidad y protección en días fríos. <br> Material simil pluma con interior de corderito para máximo abrigo. <br> Capucha fija para resguardo adicional. <br> Bolsillos laterales con cierre. <br> Diseño liviano y cómodo. <br><br> Recomendación de talles: Los talles son reales pero no amplios. Recomendamos adquirir el talle habitual que uses. Si estás entre dos talles, elegí uno más grande para mayor comodidad.", img: "https://acdn-us.mitiendanube.com/stores/006/281/009/products/2505201840018375-a-414566efb17fe30f1f17546810089075-1024-1024.webp", images: ["https://acdn-us.mitiendanube.com/stores/006/281/009/products/2404111748199498-a-a5451590fd0ddf8eb817546811249852-1024-1024.webp", "https://acdn-us.mitiendanube.com/stores/006/281/009/products/2404111748181932-a-db3e2ac77f2e32026517546811325836-1024-1024.webp", "https://acdn-us.mitiendanube.com/stores/006/281/009/products/2505201851083163-a-b8dd98df325d7c876017546811509606-640-0.webp", "https://acdn-us.mitiendanube.com/stores/006/281/009/products/2505201840018375-d-4d36c860336551d13c17546810117386-640-0.webp", "https://acdn-us.mitiendanube.com/stores/006/281/009/products/2505201840018375-g-740cc46679a2938d5d17546810063031-640-0.webp"], category: ["Invierno"] },
 
-    { id: 85, name: "Juego Herramientas De Tubo 46 Piezas", price: 13000, isOffer: false, specs: "Equipá tu hogar, vehículo o taller con este completo set de herramientas de 46 piezas. Ideal para tareas cotidianas, armado de muebles o mecánica ligera, incluye todo lo necesario en un práctico estuche organizador portátil. <br> Diseñado con acero de alta resistencia y acabado cromado, este kit ofrece durabilidad, precisión y comodidad gracias a su mango antideslizante y componentes ergonómicos. Viene en un estuche plástico organizador para un transporte seguro y ordenado. <br> Incluye: 13 llaves tubo, 21 puntas, llave criquet reversible, llaves Allen, adaptadores y extensiones. <br> Mango tipo destornillador: ergonómico, ideal para los bits. <br> Extensión flexible: de 6\" para zonas de difícil acceso. <br> Movimiento en ángulo: para tareas mecánicas versátiles. <br> Material: acero cromado de alta resistencia. <br> Organización total: estuche plástico resistente incluido. <br> Ideal para: automóviles, bicicletas, trabajos de precisión y mantenimiento general.", img: "https://acdn-us.mitiendanube.com/stores/006/281/009/products/1024x1024-daniel-28e9822f68ab45e98d17544286606739-1024-1024.webp", images: ["https://acdn-us.mitiendanube.com/stores/006/281/009/products/platilla_herramientas_4-e1344c20a2f9e8a41117761698633401-640-0.webp", "https://http2.mlstatic.com/D_Q_NP_863131-MLA97103448300_112025-O.webp"], category: ["Hogar"] },
+    { id: 85, name: "Juego Herramientas De Tubo 46 Piezas", price: 13000, isOffer: false, outOfStock: true, specs: "Equipá tu hogar, vehículo o taller con este completo set de herramientas de 46 piezas. Ideal para tareas cotidianas, armado de muebles o mecánica ligera, incluye todo lo necesario en un práctico estuche organizador portátil. <br> Diseñado con acero de alta resistencia y acabado cromado, este kit ofrece durabilidad, precisión y comodidad gracias a su mango antideslizante y componentes ergonómicos. Viene en un estuche plástico organizador para un transporte seguro y ordenado. <br> Incluye: 13 llaves tubo, 21 puntas, llave criquet reversible, llaves Allen, adaptadores y extensiones. <br> Mango tipo destornillador: ergonómico, ideal para los bits. <br> Extensión flexible: de 6\" para zonas de difícil acceso. <br> Movimiento en ángulo: para tareas mecánicas versátiles. <br> Material: acero cromado de alta resistencia. <br> Organización total: estuche plástico resistente incluido. <br> Ideal para: automóviles, bicicletas, trabajos de precisión y mantenimiento general.", img: "https://acdn-us.mitiendanube.com/stores/006/281/009/products/1024x1024-daniel-28e9822f68ab45e98d17544286606739-1024-1024.webp", images: ["https://acdn-us.mitiendanube.com/stores/006/281/009/products/platilla_herramientas_4-e1344c20a2f9e8a41117761698633401-640-0.webp", "https://http2.mlstatic.com/D_Q_NP_863131-MLA97103448300_112025-O.webp"], category: ["Hogar"] },
 
     { id: 86, name: "Carrito de Compras", price: 18000, isOffer: false, outOfStock: true, specs: "", img: "https://http2.mlstatic.com/D_NQ_NP_654419-MLA83235301908_042025-O.webp", images: ["https://encrypted-tbn3.gstatic.com/images?q=tbn:ANd9GcRZpD6cM6P_TJ4M9NhBDNO6Fc4fcUD-xe3uLMPKS6jqgRoVVQBs"], category: ["Hogar"] },
 
@@ -1819,65 +1847,65 @@ const products = [
 
     { id: 100, name: "Kit Mascara Respirador + Guantes Pp + Medias Caña Alta o Pp", price: 20000, isOffer: false, outOfStock: true, specs: "(Aclarar elección en la compra) <br> Primera Imagen: Kit Máscara Neoprene + Guantes Primera Piel + Medias Caña Alta. <br> Segunda Imagen: Kit Mascara Respirador + Guantes Primera Piel + Medias Primera Piel.", img: "https://acdn-us.mitiendanube.com/stores/006/281/009/products/1024x1024-daniel-ccc6f26bf3606f92bf17545160585372-1024-1024.webp", images: ["https://acdn-us.mitiendanube.com/stores/006/281/009/products/1024x1024-daniel-a2f62487c937566fa417545134427047-1024-1024.webp"], category: ["Invierno"] },
 
-    { id: 101, name: "Candado con Alarma", price: 10000, isOffer: false, specs: "", img: "https://http2.mlstatic.com/D_NQ_NP_2X_791716-MLA71275775369_082023-F.webp", category: ["Electronica"] },
+    { id: 101, name: "Candado con Alarma", price: 10000, isOffer: false, outOfStock: false, specs: "", img: "https://http2.mlstatic.com/D_NQ_NP_2X_791716-MLA71275775369_082023-F.webp", category: ["Electronica"] },
 
     { id: 102, name: "Cámara WIFI - IP de Exterior", price: 40000, isOffer: true, outOfStock: true, specs: "Cámara de vigilancia con resolución Full HD de 1080p para imágenes nítidas. <br> Conectividad Wi-Fi para control remoto desde el celular. <br> Función de detección de movimientos con alertas al móvil. <br> Audio bidireccional con micrófono que reduce el ruido.", img: "https://http2.mlstatic.com/D_NQ_NP_606206-MLA87230097675_072025-O.webp", category: ["Electronica"] },
 
     { id: 103, name: "Cámara Exterior c/WIFI IP68", price: 45000, isOffer: false, outOfStock: true, specs: "Alta Definición y Visión Nocturna: Captura imágenes en resolución de 4MP y cuenta con visión nocturna a todo color.Conectividad Inteligente. Resistencia y Funciones: Está clasificada con protección IP65, lo que la hace resistente al polvo y al agua para uso exterior", img: "https://encrypted-tbn2.gstatic.com/images?q=tbn:ANd9GcRu_wIXB-SCG_tGImTsjzc3Rc0QZM8Y3gNLxEA_CNK4vNL9fByf", category: ["Electronica"] },
 
-    { id: 104, name: "Cámara Inteligente de Seguridad", price: 27000, isOffer: false, specs: "", img: "https://http2.mlstatic.com/D_NQ_NP_960348-MLU79396704073_092024-O.webp", images: ["https://http2.mlstatic.com/D_NQ_NP_962497-MLA89582044600_082025-O.webp"], category: ["Electronica"] },
+    { id: 104, name: "Cámara Inteligente de Seguridad", price: 27000, isOffer: false, outOfStock: true, specs: "", img: "https://http2.mlstatic.com/D_NQ_NP_960348-MLU79396704073_092024-O.webp", images: ["https://http2.mlstatic.com/D_NQ_NP_962497-MLA89582044600_082025-O.webp"], category: ["Electronica"] },
 
     { id: 105, name: "Kit Conjunto Térmico Hombre + Guantes Pp + Medias Pp + Medias CA + Cuello Frio Extremo", price: 39000, isOffer: false, outOfStock: true, specs: "El Kit Térmico Frío Extremo está diseñado para brindarte máxima protección contra el frío extremo, combinando rendimiento, confort y calidad en un solo conjunto. Ideal para actividades deportivas, uso diario o trabajos en exteriores, este combo completo te mantiene abrigado sin perder movilidad. <br> Fabricado con material térmico de alta calidad, supera ampliamente a los conjuntos tradicionales de microfibra, ayudando a conservar el calor corporal, mejorar la circulación y reducir la fatiga muscular durante el uso.", img: "https://acdn-us.mitiendanube.com/stores/006/281/009/products/01-734780099c920e4bca17750570987872-1024-1024.webp", images: ["https://acdn-us.mitiendanube.com/stores/006/281/009/products/deportivo-hombre-683ca90e359435471617750571300523-640-0.webp"], category: ["Invierno"] },
 
-    { id: 106, name: "Parlante Velador con Carga Inalámbrica", price: 15000, isOffer: false, specs: "", img: "https://http2.mlstatic.com/D_NQ_NP_806197-MLA99989882323_112025-O.webp", images: ["https://encrypted-tbn1.gstatic.com/images?q=tbn:ANd9GcSxYA1xumRfECqDHtlEGvRfQywAx42m9BJHsxk_LSmp5siQAEuE"], category: ["Parlantes"] },
+    { id: 106, name: "Parlante Velador con Carga Inalámbrica", price: 15000, isOffer: false, outOfStock: true, specs: "", img: "https://http2.mlstatic.com/D_NQ_NP_806197-MLA99989882323_112025-O.webp", images: ["https://encrypted-tbn1.gstatic.com/images?q=tbn:ANd9GcSxYA1xumRfECqDHtlEGvRfQywAx42m9BJHsxk_LSmp5siQAEuE"], category: ["Parlantes"] },
 
     { id: 107, name: "Parlante de 3 pulgadas", price: 8000, isOffer: false, outOfStock: true, specs: "", img: "https://acdn-us.mitiendanube.com/stores/001/797/787/products/parlante-greatnice-gts-1349-1-f07fef49695e3901a317153619912597-640-0.webp", images: ["https://http2.mlstatic.com/D_NQ_NP_793770-MLA73436918478_122023-O.webp"], category: ["Parlantes"] },
 
     { id: 108, name: "Parlante 3 pulgadas", price: 8000, isOffer: false, outOfStock: true, specs: "", img: "https://http2.mlstatic.com/D_NQ_NP_884387-MLA85109801990_052025-O.webp", category: ["Parlantes"] },
 
-    { id: 109, name: "Auriculares tipo C", price: 7000, isOffer: false, specs: "Auriculares manos libres tipoC ecxelente calidad", img: "https://http2.mlstatic.com/D_NQ_NP_885306-MLA99542109256_122025-O.webp", category: ["Auriculares"] },
+    { id: 109, name: "Auriculares tipo C", price: 7000, isOffer: false, outOfStock: false, specs: "Auriculares manos libres tipoC ecxelente calidad", img: "https://http2.mlstatic.com/D_NQ_NP_885306-MLA99542109256_122025-O.webp", category: ["Auriculares"] },
 
-    { id: 110, name: "Bomba Dispenser", price: 7500, isOffer: false, specs: "", img: "https://http2.mlstatic.com/D_NQ_NP_680833-MLA79135164174_092024-O.webp", images: ["https://greemos.com.ar/wp-content/uploads/AW693-2.jpg"], category: ["Hogar"] },
+    { id: 110, name: "Bomba Dispenser", price: 7500, isOffer: false, outOfStock: false, specs: "", img: "https://http2.mlstatic.com/D_NQ_NP_680833-MLA79135164174_092024-O.webp", images: ["https://greemos.com.ar/wp-content/uploads/AW693-2.jpg"], category: ["Hogar"] },
 
     { id: 111, name: "Colchón Inflable con Inflador Automático", price: 60000, isOffer: false, outOfStock: true, specs: "", img: "https://http2.mlstatic.com/D_NQ_NP_813235-MLA90172537638_082025-O.webp", images: ["https://cdn.v2.tiendanegocio.com/gallery/31544/img_31544_dpku17tfemiayq0rj.jpeg", "https://http2.mlstatic.com/D_NQ_NP_2X_664889-MLA91641257978_092025-F.webp", "https://http2.mlstatic.com/D_NQ_NP_2X_892403-MLA91640333012_092025-F.webp"], category: ["Hogar"] },
 
-    { id: 112, name: "Reloj Despertador Digital", price: 9000, isOffer: false, specs: "", img: "https://http2.mlstatic.com/D_NQ_NP_769921-MLA85354406401_052025-O.webp", images: ["https://www.impotekno.com/fotos/003.jpg"], category: ["Infantil", "Electronica"] },
+    { id: 112, name: "Reloj Despertador Digital", price: 9000, isOffer: false, outOfStock: true, specs: "", img: "https://http2.mlstatic.com/D_NQ_NP_769921-MLA85354406401_052025-O.webp", images: ["https://www.impotekno.com/fotos/003.jpg"], category: ["Infantil", "Electronica"] },
 
     { id: 113, name: "Set Parrillero 13pcs de Acero", price: 26000, isOffer: false, outOfStock: true, specs: "", img: "https://www.impotekno.com/fotos/ACC0206.jpg", category: ["Hogar"] },
 
     { id: 114, name: "Cepillo de Vapor para Mascota", price: 6000, isOffer: false, outOfStock: true, specs: "", img: "https://http2.mlstatic.com/D_NQ_NP_607495-MLA77325339563_062024-O.webp", images: ["https://www.impotekno.com/fotos/BR-2531.jpg"], category: ["Hogar"] },
 
-    { id: 115, name: "Soporte Magnético", price: 7000, isOffer: false, specs: "", img: "https://http2.mlstatic.com/D_NQ_NP_737580-MLA92281176866_092025-O.webp", category: ["Soportes"] },
+    { id: 115, name: "Soporte Magnético", price: 7000, isOffer: false, outOfStock: false, specs: "", img: "https://http2.mlstatic.com/D_NQ_NP_737580-MLA92281176866_092025-O.webp", category: ["Soportes"] },
 
     { id: 116, name: "Depiladora 6 en 1", price: 24000, isOffer: false, outOfStock: true, specs: "", img: "https://www.impotekno.com/fotos/BXL-833.jpg", category: ["Hogar", "Electronica"] },
 
-    { id: 117, name: "Linterna con Zoom Recargable", price: 11000, isOffer: false, specs: "", img: "https://www.impotekno.com/fotos/JS-7386.jpg", category: ["Hogar", "Luces"] },
+    { id: 117, name: "Linterna con Zoom Recargable", price: 11000, isOffer: false, outOfStock: false, specs: "", img: "https://www.impotekno.com/fotos/JS-7386.jpg", category: ["Hogar", "Luces"] },
 
-    { id: 118, name: "Luz Linterna para Bici", price: 3500, isOffer: false, specs: "", img: "https://http2.mlstatic.com/D_NQ_NP_956792-MLA107751741116_032026-O.webp", category: ["Luces"] },
+    { id: 118, name: "Luz Linterna para Bici", price: 3500, isOffer: false, outOfStock: false, specs: "", img: "https://http2.mlstatic.com/D_NQ_NP_956792-MLA107751741116_032026-O.webp", category: ["Luces"] },
 
-    { id: 119, name: "Planchita de Pelo", price: 21000, isOffer: false, specs: "", img: "https://www.impotekno.com/fotos/P-113238.jpg", category: ["Electronica"] },
+    { id: 119, name: "Planchita de Pelo", price: 21000, isOffer: false, outOfStock: true, specs: "", img: "https://www.impotekno.com/fotos/P-113238.jpg", category: ["Electronica"] },
 
-    { id: 120, name: "Kit Mouse y Teclado Inalámbricos", price: 17000, isOffer: false, specs: "", img: "https://www.impotekno.com/fotos/TMU-001.jpg", category: ["Electronica"] },
+    { id: 120, name: "Kit Mouse y Teclado Inalámbricos", price: 17000, isOffer: false, outOfStock: true, specs: "", img: "https://www.impotekno.com/fotos/TMU-001.jpg", category: ["Electronica"] },
 
     { id: 121, name: "Anafe Electrónico de 2 Hornallas 2000W", price: 30000, isOffer: false, outOfStock: true, specs: "", img: "https://encrypted-tbn2.gstatic.com/images?q=tbn:ANd9GcTui_yn_Sm_6sQBzdIh5pvNrvR1Uq3ry4cTsT8lrIwshS9J_lyL", category: ["Hogar"] },
 
-    { id: 122, name: "Auriculares Vincha P47", price: 7000, isOffer: false, specs: "• Funciones: SD + Bluetooth. <br> • Distancia máxima de Bluetooth: 10mts. <br> • Tecnología de reducción de ruido: DPS procesador de señal digital. <br> • Tiempo de carga: 2 horas. <br> • Tiempo de reproducción por Bluetooth: 3/5 horas. <br> • Tiempo de Stand By: hasta 15 horas. <br> • No incluye cable 3.5mm/auxiliar", img: "https://images.fravega.com/f500/51c73d8a0762bb4c215bf745e5f479e9.jpg", images: ["https://http2.mlstatic.com/D_NQ_NP_716766-MLA106491913538_022026-O.webp"], category: ["Auriculares"] },
+    { id: 122, name: "Auriculares Vincha P47", price: 7000, isOffer: false, outOfStock: true, specs: "• Funciones: SD + Bluetooth. <br> • Distancia máxima de Bluetooth: 10mts. <br> • Tecnología de reducción de ruido: DPS procesador de señal digital. <br> • Tiempo de carga: 2 horas. <br> • Tiempo de reproducción por Bluetooth: 3/5 horas. <br> • Tiempo de Stand By: hasta 15 horas. <br> • No incluye cable 3.5mm/auxiliar", img: "https://images.fravega.com/f500/51c73d8a0762bb4c215bf745e5f479e9.jpg", images: ["https://http2.mlstatic.com/D_NQ_NP_716766-MLA106491913538_022026-O.webp"], category: ["Auriculares"] },
 
-    { id: 123, name: "Pelota de Basketball", price: 8500, isOffer: false, outOfStock: false, outOfStock: true, specs: "", img: "https://http2.mlstatic.com/D_NQ_NP_811108-MLA109041444498_032026-O.webp", category: ["Deporte"] },
+    { id: 123, name: "Pelota de Basketball", price: 8500, isOffer: false, outOfStock: true, outOfStock: true, specs: "", img: "https://http2.mlstatic.com/D_NQ_NP_811108-MLA109041444498_032026-O.webp", category: ["Hogar"] },
 
     { id: 124, name: "Linterna Multifunción Recargable", price: 24000, isOffer: false, outOfStock: true, specs: "", img: "https://www.impotekno.com/fotos/HM-7729G.jpg", category: ["Hogar", "Luces"] },
 
     { id: 125, name: "Masajeador Cervical", price: 48000, isOffer: false, outOfStock: true, specs: "", img: "https://www.impotekno.com/fotos/M-91105.jpg", category: ["Hogar"] },
 
-    { id: 126, name: "Mouse Inalámbrico", price: 7500, isOffer: false, specs: "", img: "https://acdn-us.mitiendanube.com/stores/004/456/291/products/4-47a8a23f18cc11f50b17458735374848-1024-1024.webp", category: ["Hogar", "Electronica"] },
+    { id: 126, name: "Mouse Inalámbrico", price: 7500, isOffer: false, outOfStock: true, specs: "", img: "https://acdn-us.mitiendanube.com/stores/004/456/291/products/4-47a8a23f18cc11f50b17458735374848-1024-1024.webp", category: ["Hogar", "Electronica"] },
 
-    { id: 127, name: "Liston LED Táctil", price: 9500, isOffer: false, specs: "", img: "https://okeyrosario.com.ar/wp-content/uploads/2026/01/barra-led-imantada-suono-.webp", images: ["https://www.impotekno.com/fotos/MELECH-78.jpg"], category: ["Luces", "Hogar"] },
+    { id: 127, name: "Liston LED Táctil", price: 9500, isOffer: false, outOfStock: true, specs: "", img: "https://okeyrosario.com.ar/wp-content/uploads/2026/01/barra-led-imantada-suono-.webp", images: ["https://www.impotekno.com/fotos/MELECH-78.jpg"], category: ["Luces", "Hogar"] },
 
-    { id: 128, name: "Organizador de Especies", price: 16000, isOffer: false, specs: "", img: "https://nextcell.com.ar/wp-content/uploads/2026/02/e1dbedfb-dd4a-4344-91d0-29856490ebce.jpg", images: ["https://www.impotekno.com/fotos/OT-020.jpg"], category: ["Hogar"] },
+    { id: 128, name: "Organizador de Especies", price: 16000, isOffer: false, outOfStock: true, specs: "", img: "https://nextcell.com.ar/wp-content/uploads/2026/02/e1dbedfb-dd4a-4344-91d0-29856490ebce.jpg", images: ["https://www.impotekno.com/fotos/OT-020.jpg"], category: ["Hogar"] },
 
     { id: 129, name: "Atornillador 12V 2 Baterías", price: 36000, isOffer: false, outOfStock: true, specs: "", img: "https://www.impotekno.com/fotos/MELECH-209.jpg", category: ["Hogar"] },
 
-    { id: 130, name: "Muñeco Messi Inter y AFA", price: 13000, isOffer: false, outOfStock: true, specs: "", img: "https://www.impotekno.com/fotos/7348.jpg", category: ["Infantil", "Deporte"] },
+    { id: 130, name: "Pistola Burbuja Unicornio", price: 14000, isOffer: false, outOfStock: true, specs: "", img: "https://reyesdeloeste.com.ar/Image/0/700_700-TYS-18.png", category: ["Infantil"] },
 
     { id: 131, name: "Sandwichera Eléctrica 4 Sándwiches Placas Antiadherentes", price: 34000, isOffer: false, outOfStock: true, specs: "", img: "https://http2.mlstatic.com/D_NQ_NP_662580-MLA107887348450_032026-O.webp", images: ["https://http2.mlstatic.com/D_NQ_NP_2X_813061-MLA110118147957_042026-F.webp"], category: ["Hogar", "Electronica"] },
 
@@ -1907,17 +1935,17 @@ const products = [
 
     { id: 144, name: "Mandolina Picador de Verduras", price: 16000, isOffer: true, outOfStock: true, specs: "", img: "https://http2.mlstatic.com/D_NQ_NP_2X_640957-MLA96098042273_102025-F.webp", category: ["Hogar"] },
 
-    { id: 145, name: "Secador de Pelo Frío / Calor", price: 10000, isOffer: true, specs: "", img: "https://d22fxaf9t8d39k.cloudfront.net/6fb4fe6004c653076528df5845d92c9b3a53551127c7103d8338c5a229250a41154849.jpg", category: ["Electronica"] },
+    { id: 145, name: "Secador de Pelo Frío / Calor", price: 10000, isOffer: true, outOfStock: true, specs: "", img: "https://d22fxaf9t8d39k.cloudfront.net/6fb4fe6004c653076528df5845d92c9b3a53551127c7103d8338c5a229250a41154849.jpg", category: ["Electronica"] },
 
-    { id: 146, name: "Nebulizador Portátil", price: 24000, isOffer: true, specs: "Super silencioso además de práctico 👌🏾. <br> Funciona enchufado a USB o con pilas.", img: "https://partesinformaticas.com/wp-content/uploads/2024/08/w302.jpg", images: ["https://http2.mlstatic.com/D_NQ_NP_680937-MLA88788856834_082025-O.webp"], category: ["Hogar"] },
+    { id: 146, name: "Nebulizador Portátil", price: 24000, isOffer: true, outOfStock: false, specs: "Super silencioso además de práctico 👌🏾. <br> Funciona enchufado a USB o con pilas.", img: "https://partesinformaticas.com/wp-content/uploads/2024/08/w302.jpg", images: ["https://http2.mlstatic.com/D_NQ_NP_680937-MLA88788856834_082025-O.webp"], category: ["Hogar"] },
 
-    { id: 147, name: "Gorro Corderito + Cuello Unisex", price: 6000, isOffer: false, specs: "", img: "https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcRajSpT3QA-MnXYBH0r4hNX1wHEAap0Cf6_n3rUtH7kVcXVrmjl", images: ["https://encrypted-tbn3.gstatic.com/images?q=tbn:ANd9GcTpa1erlScaekGXLAD3i-NUFzE_x1UDOnCTpLIkKg_sasSwjVB_", "https://img.kwcdn.com/product/Fancyalgo/VirtualModelMatting/cfbbeb35b1ccc4d187924295a24b160e.jpg?imageMogr2/auto-orient|imageView2/2/w/800/q/70/format/webp"], video: "https://www.youtube.com/embed/HiVtP0R9SPM", category: ["Invierno"] },
+    { id: 147, name: "Gorro Corderito + Cuello Unisex", price: 6000, isOffer: false, outOfStock: true, specs: "", img: "https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcRajSpT3QA-MnXYBH0r4hNX1wHEAap0Cf6_n3rUtH7kVcXVrmjl", images: ["https://encrypted-tbn3.gstatic.com/images?q=tbn:ANd9GcTpa1erlScaekGXLAD3i-NUFzE_x1UDOnCTpLIkKg_sasSwjVB_", "https://img.kwcdn.com/product/Fancyalgo/VirtualModelMatting/cfbbeb35b1ccc4d187924295a24b160e.jpg?imageMogr2/auto-orient|imageView2/2/w/800/q/70/format/webp"], video: "https://www.youtube.com/embed/HiVtP0R9SPM", category: ["Invierno"] },
 
-     { id: 148, name: "Tensiómetro Digital", price: 22000, isOffer: false, specs: "", img: "https://http2.mlstatic.com/D_NQ_NP_2X_761425-MLA107596746324_032026-F.webp", images: ["https://http2.mlstatic.com/D_NQ_NP_2X_642955-MLA105598007278_012026-F.webp"], category: ["Hogar"] },
+     { id: 148, name: "Tensiómetro Digital", price: 22000, isOffer: false, outOfStock: false, specs: "", img: "https://http2.mlstatic.com/D_NQ_NP_2X_761425-MLA107596746324_032026-F.webp", images: ["https://http2.mlstatic.com/D_NQ_NP_2X_642955-MLA105598007278_012026-F.webp"], category: ["Hogar"] },
 
-    { id: 149, name: "Walkie-Talkie", price: 39000, isOffer: false, specs: "", img: "https://www.yellowplumpatagonia.com/cdn/shop/files/Image-6.png?v=1756413243", category: ["Electronica"] },
+    { id: 149, name: "Auricular Vincha Inalambrico con Pantalla", price: 25000, isOffer: false, outOfStock: true, outOfStock: "true", specs: "", img: "https://http2.mlstatic.com/D_NQ_NP_777270-MLA110263967865_042026-O.webp", category: ["Electronica", "Auriculares"] },
 
-    { id: 150, name: "Vincha Bluetooth", price: 9500, isOffer: false, outOfStock: true, specs: "", img: "https://paraisopeluches.com.ar/wp-content/uploads/2026/03/JOR711.jpg", category: ["Auriculares"] },
+    { id: 150, name: "Almohadilla Masajeadora para Cuello", price: 40000, isOffer: false, outOfStock: true, specs: "", img: "https://reyesdeloeste.com.ar/Image/0/700_700-ChatGPT_Image_16_sept_2026__11_56_22_a.m..png", category: ["Electronica"] },
 
     { id: 151, name: "Guantes Lisos", price: 3500, isOffer: false, outOfStock: true, specs: "$3500 el par , 3 pares $9000, la docena $20 mil.", img: "https://worldtronik.com/wp-content/uploads/2026/05/A-9640-320x320.jpg", images: ["https://eleventech.com.ar/22157-large_default/guantes-para-celular-con-touch-screen-tactil-unisex.jpg", "https://www.modax.com.ar/media/catalog/product/cache/98762529506172252d110aea0651f54c/4/3/43793_5_1.jpg", "https://eleventech.com.ar/22155-large_default/guantes-para-celular-con-touch-screen-tactil-unisex.jpg", "https://eleventech.com.ar/22159-large_default/guantes-para-celular-con-touch-screen-tactil-unisex.jpg", "https://eleventech.com.ar/22161-large_default/guantes-para-celular-con-touch-screen-tactil-unisex.jpg"], category: ["Invierno"] },
 
@@ -1925,7 +1953,7 @@ const products = [
 
     { id: 153, name: "Mini parlante Bluetooth", price: 9500, isOffer: false, outOfStock: true, specs: "", img: "https://oncealpormayor.com.ar/wp-content/uploads/2025/03/GTS-1922.jpg", category: ["Parlantes"] },
 
-    { id: 154, name: "Mochila Bandolera", price: 11000, isOffer: false, specs: "", img: "https://greemos.com.ar/wp-content/uploads/JK-30187.jpg", category: ["Hogar"] },
+    { id: 154, name: "Mochila Bandolera", price: 11000, isOffer: false, outOfStock: false, specs: "", img: "https://greemos.com.ar/wp-content/uploads/JK-30187.jpg", category: ["Hogar"] },
 
     { id: 155, name: "Termo 1.2 L", price: 18000, isOffer: true, outOfStock: true, specs: "", img: "https://http2.mlstatic.com/D_Q_NP_869519-MLA95576367623_102025-O.webp", category: ["Hogar"] },
 
@@ -1935,11 +1963,11 @@ const products = [
 
     { id: 158, name: "Set de Herramientas Infantil", price: 22000, isOffer: false, outOfStock: true, specs: "", img: "https://http2.mlstatic.com/D_NQ_NP_908924-MLA110980982344_052026-O.webp", category: ["Infantil"] },
 
-    { id: 159, name: "Consola SUP 400 en 1", price: 18000, isOffer: false, specs: "", img: "https://www.impotekno.com/fotos/CR-400.jpg", category: ["Electronica", "Infantil"] },
+    { id: 159, name: "Consola SUP 400 en 1", price: 18000, isOffer: false, outOfStock: true, specs: "", img: "https://www.impotekno.com/fotos/CR-400.jpg", category: ["Electronica", "Infantil"] },
 
     { id: 160, name: "Super Consola de Juegos R36S Portatil ARK OS", price: 82000, isOffer: false, outOfStock: true, specs: "", img: "https://http2.mlstatic.com/D_NQ_NP_605468-MLA92122670852_092025-O.webp", category: ["Electronica", "Infantil"] },
 
-    { id: 161, name: "Juego de Mesa ¡Basta!", price: 19000, isOffer: false,  specs: "", img: "https://http2.mlstatic.com/D_Q_NP_666943-MLA99435823748_112025-O.webp", category: ["Infantil"] },
+    { id: 161, name: "Juego de Mesa ¡Basta!", price: 19000, isOffer: false, outOfStock: false,  specs: "", img: "https://http2.mlstatic.com/D_Q_NP_666943-MLA99435823748_112025-O.webp", category: ["Infantil"] },
 
     { id: 162, name: "Cabezal de Ducha con Luz", price: 11500, isOffer: false, outOfStock: true, specs: "", img: "https://http2.mlstatic.com/D_NQ_NP_787234-MLA100082023853_122025-O.webp", images: ["https://encrypted-tbn3.gstatic.com/images?q=tbn:ANd9GcQ1hjQf3fVJiguz8O8upeh97cA958TqucTKPEXYGSq4myqEMKTO"], category: ["Hogar"] },
 
@@ -1947,11 +1975,11 @@ const products = [
 
     { id: 164, name: "Mochila Urbana", price: 8000, isOffer: false, outOfStock: true, specs: "", img: "https://http2.mlstatic.com/D_NQ_NP_621573-CBT100502959324_122025-O.webp", images: ["https://greemos.com.ar/wp-content/uploads/JK-23183.jpg"], category: ["Hogar"] },
 
-    { id: 165, name: "Pistola de Riego c/Boquillas Ajustables", price: 10000, isOffer: false, specs: "", img: "https://http2.mlstatic.com/D_NQ_NP_917753-CBT109201449392_042026-O.webp", images: ["https://greemos.com.ar/wp-content/uploads/JK-4411.jpg"], category: ["Hogar"] },
+    { id: 165, name: "Pistola de Riego c/Boquillas Ajustables", price: 10000, isOffer: false, outOfStock: true, specs: "", img: "https://http2.mlstatic.com/D_NQ_NP_917753-CBT109201449392_042026-O.webp", images: ["https://greemos.com.ar/wp-content/uploads/JK-4411.jpg"], category: ["Hogar"] },
 
-    { id: 166, name: "Pistola de Riego p/Manguera", price: 10000, isOffer: false, specs: "", img: "https://oncealpormayor.com.ar/wp-content/uploads/2024/08/P550.jpg", category: ["Hogar"] },
+    { id: 166, name: "Pistola de Riego p/Manguera", price: 10000, isOffer: false, outOfStock: true, specs: "", img: "https://oncealpormayor.com.ar/wp-content/uploads/2024/08/P550.jpg", category: ["Hogar"] },
 
-    { id: 167, name: "Pelota Voladora", price: 9500, isOffer: false, specs: "", img: "https://http2.mlstatic.com/D_NQ_NP_634741-MLA90741663064_082025-O.webp", category: ["Infantil"] },
+    { id: 167, name: "Pelota Voladora", price: 9500, isOffer: false, outOfStock: false, specs: "", img: "https://http2.mlstatic.com/D_NQ_NP_634741-MLA90741663064_082025-O.webp", category: ["Infantil"] },
 
     { id: 168, name: "Cargador Portatil Magsafe - Iphone", price: 16000, isOffer: false, outOfStock: true, specs: "", img: "https://http2.mlstatic.com/D_NQ_NP_2X_994025-MLU71094997228_082023-F.webp", images: ["https://http2.mlstatic.com/D_NQ_NP_2X_769274-MLU71094929530_082023-F.webp"], category: ["Electronica"] },
 
@@ -1971,19 +1999,19 @@ const products = [
 
     { id: 176, name: "Combo 3 en 1 Parlante + Auric + Reloj", price: 25000, isOffer: false, outOfStock: true, specs: "", img: "https://www.impotekno.com/fotos/B-21016.jpg", category: ["Parlantes", "Auriculares"] },
 
-    { id: 177, name: "Cable HDMI de 1.5M Mallado", price: 3500, isOffer: false, specs: "", img: "https://oncealpormayor.com.ar/wp-content/uploads/2022/07/TMCB6552-removebg-preview.png", category: ["Cables y Adaptadores", "Electronica"] },
+    { id: 177, name: "Cable HDMI de 1.5M Mallado", price: 3500, isOffer: false, outOfStock: false, specs: "", img: "https://oncealpormayor.com.ar/wp-content/uploads/2022/07/TMCB6552-removebg-preview.png", category: ["Cables y Adaptadores", "Electronica"] },
 
-    { id: 178, name: "Linga para Bici 15x90", price: 8000, isOffer: false, specs: "", img: "https://http2.mlstatic.com/D_NQ_NP_624232-MLA82605197960_032025-O.webp", category: ["Hogar"] },
+    { id: 178, name: "Linga para Bici 15x90", price: 8000, isOffer: false, outOfStock: true, specs: "", img: "https://http2.mlstatic.com/D_NQ_NP_624232-MLA82605197960_032025-O.webp", category: ["Hogar"] },
 
-    { id: 179, name: "Tira LED 28x35 RGB 5M", price: 9500, isOffer: false, specs: "", img: "https://www.impotekno.com/fotos/LED-9727.jpg", category: ["Luces", "Electronica"] },
+    { id: 179, name: "Tira LED 28x35 RGB 5M", price: 9500, isOffer: false, outOfStock: false, specs: "", img: "https://www.impotekno.com/fotos/LED-9727.jpg", category: ["Luces", "Electronica"] },
 
-    { id: 180, name: "Aplicador de Strass para Cabello", price: 9500, isOffer: false, specs: "", img: "https://http2.mlstatic.com/D_Q_NP_982770-CBT96779844469_102025-O.webp", images: ["https://http2.mlstatic.com/D_NQ_NP_948617-MLA81429010283_122024-O.webp"], category: ["Infantil"] },
+    { id: 180, name: "Aplicador de Strass para Cabello", price: 9500, isOffer: false, outOfStock: false, specs: "", img: "https://http2.mlstatic.com/D_Q_NP_982770-CBT96779844469_102025-O.webp", images: ["https://http2.mlstatic.com/D_NQ_NP_948617-MLA81429010283_122024-O.webp"], category: ["Infantil"] },
 
     { id: 181, name: "Mouse Inalambrico Yelandar", price: 7000, isOffer: false, outOfStock: true, specs: "", img: "https://http2.mlstatic.com/D_NQ_NP_784247-MLA79450754724_102024-O.webp", images: ["https://www.oestech.com.ar/fotos/MOU-LED8.jpg"], category: ["Electronica"] },
 
     { id: 182, name: "Lampara de Escritorio 60W con Soporte", price: 13000, isOffer: false, outOfStock: true, specs: "", img: "https://http2.mlstatic.com/D_NQ_NP_781960-MLA83296554736_042025-O.webp", images: ["https://encrypted-tbn2.gstatic.com/images?q=tbn:ANd9GcSmM-zqSsElEhjw_FGOVVtSXN0uqDPwSocIsvfz-o5gkKQSlLTM"], category: ["Hogar", "Luces"] },
 
-    { id: 183, name: "Aspiradora Portatil Vaccun", price: 10000, isOffer: false, specs: "", img: "https://http2.mlstatic.com/D_NQ_NP_754924-MLU74823965022_032024-O.webp", images: ["https://www.impotekno.com/fotos/AS-228.jpg"], category: ["Hogar", "Electronica"] },
+    { id: 183, name: "Aspiradora Portatil Vaccun", price: 10000, isOffer: false, outOfStock: true, specs: "", img: "https://http2.mlstatic.com/D_NQ_NP_754924-MLU74823965022_032024-O.webp", images: ["https://www.impotekno.com/fotos/AS-228.jpg"], category: ["Hogar", "Electronica"] },
 
     { id: 184, name: "Aspiradora de Auto Portatil 120W", price: 35000, isOffer: false, outOfStock: true, specs: "", img: "https://www.impotekno.com/fotos/OG-A3.jpg", category: ["Hogar", "Electronica"] },
 
@@ -1995,73 +2023,73 @@ const products = [
 
     { id: 188, name: "Campera Softshell Térmica Micropolar", price: 28000, isOffer: false, outOfStock: true, specs: "(Consultar disponibilidad de Colores y Talles). <br> Colores: Verde Militar - Azul Marino - Gris Topo - Negro. <br><br> •Exterior confeccionado en Softshell resistente. <br> •Interior térmico de micropolar suave y confortable. <br> •Diseño cortaviento para una mejor protección. <br> •Repelente al agua para soportar lloviznas y salpicaduras. <br> •Material respirable que ayuda a evacuar la humedad. <br> •Cuello alto para mayor protección térmica. <br> •Cierre frontal completo. <br> •Dos bolsillos externos funcionales.", img: "https://acdn-us.mitiendanube.com/stores/006/281/009/products/1-9553de285fe51794e917806014819931-1024-1024.webp", images: ["https://acdn-us.mitiendanube.com/stores/006/281/009/products/3-f515ed86d17a24f43417806014892984-640-0.webp", "https://acdn-us.mitiendanube.com/stores/006/281/009/products/1-aecc7b2c67a3995cf717806015159004-640-0.webp", "https://acdn-us.mitiendanube.com/stores/006/281/009/products/1-42fda8f0012f9b6db817806015216436-640-0.webp", "https://acdn-us.mitiendanube.com/stores/006/281/009/products/1-5a857456ea0fd326f017806015249339-640-0.webp", "https://acdn-us.mitiendanube.com/stores/006/281/009/products/talles-camperas-526726d8b93bdc1b3a17806014994176-640-0.webp"], category: ["Invierno"] },
 
-    { id: 189, name: "Repuestos para Maquina Aplicadora de Strass", price: 5500, isOffer: false, specs: "", img: "https://http2.mlstatic.com/D_NQ_NP_976451-MLA82736123112_032025-O.webp", category: ["Infantil"] },
+    { id: 189, name: "Repuestos para Maquina Aplicadora de Strass", price: 5500, isOffer: false, outOfStock: false, specs: "", img: "https://http2.mlstatic.com/D_NQ_NP_976451-MLA82736123112_032025-O.webp", category: ["Infantil"] },
 
-    { id: 190, name: "Juego de Poker", price: 19000, isOffer: false, specs: "", img: "https://http2.mlstatic.com/D_NQ_NP_2X_818469-MLA104548557281_012026-F.webp", images: ["https://http2.mlstatic.com/D_NQ_NP_2X_870761-MLA104007954936_012026-F.webp"], category: ["Hogar"] },
+    { id: 190, name: "Juego de Poker", price: 19000, isOffer: false, outOfStock: true, specs: "", img: "https://http2.mlstatic.com/D_NQ_NP_2X_818469-MLA104548557281_012026-F.webp", images: ["https://http2.mlstatic.com/D_NQ_NP_2X_870761-MLA104007954936_012026-F.webp"], category: ["Hogar"] },
 
-    { id: 191, name: "Linterna Minera LED con Sensor", price: 6000, isOffer: false, specs: "", img: "https://http2.mlstatic.com/D_NQ_NP_977146-MLA100100898721_122025-O.webp", images: ["https://http2.mlstatic.com/D_NQ_NP_907934-MLA85994385297_062025-O.webp"], category: ["Luces"] },
+    { id: 191, name: "Linterna Minera LED con Sensor", price: 6000, isOffer: false, outOfStock: false, specs: "", img: "https://http2.mlstatic.com/D_NQ_NP_977146-MLA100100898721_122025-O.webp", images: ["https://http2.mlstatic.com/D_NQ_NP_907934-MLA85994385297_062025-O.webp"], category: ["Luces"] },
 
-    { id: 192, name: "Saca Pelusa Portatil", price: 9000, isOffer: false, specs: "", img: "https://http2.mlstatic.com/D_Q_NP_2X_751867-MLA100960836441_122025-P.webp", images: ["https://www.impotekno.com/fotos/MJQ-06.jpg"], category: ["Hogar", "Electronica"] },
+    { id: 192, name: "Saca Pelusa Portatil", price: 9000, isOffer: false, outOfStock: true, specs: "", img: "https://http2.mlstatic.com/D_Q_NP_2X_751867-MLA100960836441_122025-P.webp", images: ["https://www.impotekno.com/fotos/MJQ-06.jpg"], category: ["Hogar", "Electronica"] },
 
-    { id: 193, name: "Cortapelo Vintage T9", price: 6000, isOffer: true, specs: "", img: "https://http2.mlstatic.com/D_NQ_NP_982829-MLA81029403929_112024-O.webp", category: ["Electronica"] },
+    { id: 193, name: "Cortapelo Vintage T9", price: 6000, isOffer: true, outOfStock: false, specs: "", img: "https://http2.mlstatic.com/D_NQ_NP_982829-MLA81029403929_112024-O.webp", category: ["Electronica"] },
 
-    { id: 194, name: "Cinta Metrica Lan Kay 10M", price: 6000, isOffer: false, specs: "", img: "https://www.impotekno.com/fotos/1904.jpg", category: ["Hogar"] },
+    { id: 194, name: "Cinta Metrica Lan Kay 10M", price: 6000, isOffer: false, outOfStock: true, specs: "", img: "https://www.impotekno.com/fotos/1904.jpg", category: ["Hogar"] },
 
-    { id: 195, name: "Batidora de Cafe Recargable", price: 9500, isOffer: false, specs: "", img: "https://http2.mlstatic.com/D_NQ_NP_882999-MLA88905019361_072025-O.webp", images: ["https://http2.mlstatic.com/D_NQ_NP_795268-MLA109477165295_032026-O.webp"], category: ["Hogar", "Electronica"] },
+    { id: 195, name: "Batidora de Cafe Recargable", price: 9500, isOffer: false, outOfStock: false, specs: "", img: "https://http2.mlstatic.com/D_NQ_NP_882999-MLA88905019361_072025-O.webp", images: ["https://http2.mlstatic.com/D_NQ_NP_795268-MLA109477165295_032026-O.webp"], category: ["Hogar", "Electronica"] },
 
-    { id: 196, name: "Bandera de Tela Argentina", price: 3000, isOffer: false, outOfStock: true, specs: "", img: "https://www.impotekno.com/fotos/EF10010.jpg", category: ["Hogar", "Deporte"] },
+    { id: 196, name: "Ventilador de Metal 18\" 3 en 1 - Star Trak", price: 50000, isOffer: false, outOfStock: false, specs: "", img: "https://reyesdeloeste.com.ar/Image/0/700_700-Ventilador_Star_Trak_3_en_1_con_caja.png", category: ["Electronica", "Verano"] },
 
     { id: 197, name: "Guante de Invierno Polar de Adulto", price: 2500, isOffer: false, outOfStock: true, specs: "", img: "https://www.impotekno.com/fotos/SL113.jpg", category: ["Invierno"] },
 
-    { id: 198, name: "Doble Corneta Bocina Mundial", price: 3500, isOffer: false, outOfStock: true, specs: "", img: "https://www.impotekno.com/fotos/WCF-08.jpg", category: ["Deporte"] },
+    { id: 198, name: "Compresor de Aire Digital", price: 50000, isOffer: false, outOfStock: true, specs: "", img: "https://reyesdeloeste.com.ar/Image/0/700_700-COMP-AIRE.png", category: ["Hogar", "Electronica"] },
 
     { id: 199, name: "Linga Cadena para Moto con Candado", price: 7500, isOffer: false, outOfStock: true, specs: "", img: "https://www.impotekno.com/fotos/C-130507.jpg", category: ["Hogar"] },
 
-    { id: 200, name: "Camiseta Bordada Argentina", price: 25000, isOffer: false, outOfStock: true, specs: "Talles: M-L-XL", img: "https://www.impotekno.com/fotos/TFW-01BL.jpg", category: ["Deporte"] },
+    { id: 200, name: "Camiseta Bordada Argentina", price: 25000, isOffer: false, outOfStock: true, specs: "Talles: M-L-XL", img: "https://www.impotekno.com/fotos/TFW-01BL.jpg", category: ["Hogar"] },
 
-    { id: 201, name: "Botella Termo 500ml c/Termometro LED", price: 10000, isOffer: false, specs: "", img: "https://www.mink.com.ar/qloud/ryr/fotos/23866-1.jpg", images: ["https://http2.mlstatic.com/D_NQ_NP_773967-MLA53583803075_022023-O.webp"], category: ["Hogar", "Electronica"] },
+    { id: 201, name: "Botella Termo 500ml c/Termometro LED", price: 10000, isOffer: false, outOfStock: false, specs: "", img: "https://www.mink.com.ar/qloud/ryr/fotos/23866-1.jpg", images: ["https://http2.mlstatic.com/D_NQ_NP_773967-MLA53583803075_022023-O.webp"], category: ["Hogar", "Electronica"] },
 
-    { id: 202, name: "Purificador de Agua", price: 11000, isOffer: false, specs: "", img: "https://http2.mlstatic.com/D_NQ_NP_665569-MLA99941540313_112025-O.webp", images: ["https://www.impotekno.com/fotos/SWS-623.jpg"], category: ["Hogar"] },
+    { id: 202, name: "Purificador de Agua", price: 11000, isOffer: false, outOfStock: false, specs: "", img: "https://http2.mlstatic.com/D_NQ_NP_665569-MLA99941540313_112025-O.webp", images: ["https://www.impotekno.com/fotos/SWS-623.jpg"], category: ["Hogar"] },
 
-    { id: 203, name: "Cargador 45W c/Cable", price: 10000, isOffer: false, specs: "", img: "https://www.impotekno.com/fotos/SM-15W.jpg", category: ["Cables y Adaptadores"] },
+    { id: 203, name: "Cargador 45W c/Cable", price: 10000, isOffer: false, outOfStock: true, specs: "", img: "https://www.impotekno.com/fotos/SM-15W.jpg", category: ["Cables y Adaptadores"] },
 
     { id: 204, name: "Juego de Bloques Jenga Plastico", price: 12000, isOffer: false, outOfStock: true, specs: "", img: "https://http2.mlstatic.com/D_NQ_NP_807199-MLA112328358455_052026-O.webp", images: ["https://infinitysl.com.ar/productos/05f3622778d6cde65be72be48972d533.webp"], category: ["Infantil"] },
 
     { id: 205, name: "Reloj Digital", price: 7500, isOffer: false, outOfStock: true, specs: "Con un diseño en forma de cubo blanco de 7.5 cm, cuenta con una función que cambia entre varios colores de luces LED. <br> Ofrece una pantalla LCD multifuncional que muestra la hora, fecha, día de la semana y temperatura ambiente en grados Celsius.", img: "https://http2.mlstatic.com/D_NQ_NP_815150-CBT108414099303_032026-O.webp", images: ["https://http2.mlstatic.com/D_NQ_NP_721376-MLA74474041965_022024-O.webp"], category: ["Hogar"] },
 
-    { id: 206, name: "Balanza de Cocina con Bowl 10kg", price: 10000, isOffer: false, specs: "", img: "https://http2.mlstatic.com/D_NQ_NP_874078-MLA79244878109_092024-O.webp", images: ["https://www.impotekno.com/fotos/BA3500.jpg"], category: ["Hogar", "Electronica"] },
+    { id: 206, name: "Balanza de Cocina con Bowl 10kg", price: 10000, isOffer: false, outOfStock: false, specs: "", img: "https://http2.mlstatic.com/D_NQ_NP_874078-MLA79244878109_092024-O.webp", images: ["https://www.impotekno.com/fotos/BA3500.jpg"], category: ["Hogar", "Electronica"] },
 
-    { id: 207, name: "Bandera Grande de Tela Argentina", price: 3900, isOffer: false, outOfStock: true, specs: "2 x $7.000", img: "https://www.impotekno.com/fotos/EF10009.jpg", category: ["Hogar", "Deporte"] },
+    { id: 207, name: "Auricular M88 Plus", price: 16000, isOffer: false, outOfStock: true, specs: "2 x $7.000", img: "https://reyesdeloeste.com.ar/Image/0/700_700-M88_1.jpg", category: ["Auriculares", "Cables y Adaptadores"] },
 
     { id: 208, name: "Tripode Metal para Celular hasta 1.10M", price: 10000, isOffer: false, outOfStock: true, specs: "", img: "https://http2.mlstatic.com/D_Q_NP_616257-CBT106243306467_012026-O.webp", images: ["https://http2.mlstatic.com/D_NQ_NP_2X_987843-MLA90073537342_082025-F.webp"], category: ["Hogar", "Soportes"] },
 
-    { id: 209, name: "Pochoclera con Bowl Pelota", price: 30000, isOffer: false, outOfStock: true, specs: "", img: "https://http2.mlstatic.com/D_Q_NP_910635-MLA79773855271_102024-O.webp", images: ["https://www.impotekno.com/fotos/HOG0625.jpg"], category: ["Hogar", "Deporte"] },
+    { id: 209, name: "Pochoclera con Bowl Pelota", price: 30000, isOffer: false, outOfStock: true, specs: "", img: "https://http2.mlstatic.com/D_Q_NP_910635-MLA79773855271_102024-O.webp", images: ["https://www.impotekno.com/fotos/HOG0625.jpg"], category: ["Hogar"] },
 
-    { id: 210, name: "Pulsera LED Argentina", price: 2500, isOffer: false, outOfStock: true, specs: "", img: "https://i5.walmartimages.com/asr/5c531dfb-7655-4453-97dc-17ce328a1673.d699fbf67678fc42b16d31c4b8525f33.jpeg?odnHeight=612&odnWidth=612&odnBg=FFFFFF", images: ["https://www.impotekno.com/fotos/2026WC-13.jpg", "https://i5.walmartimages.com/asr/181f9f3d-2729-4f3e-92ba-49cb6c97d973.43f8372e02b864b170b9cf2a6c1e699d.jpeg?odnHeight=717&odnWidth=717&odnBg=FFFFFF"], category: ["Deporte", "Infantil"] },
+    { id: 210, name: "Auricular M25", price: 14500, isOffer: false, outOfStock: true, specs: "", img: "https://reyesdeloeste.com.ar/Image/0/700_700-515_1.jpg", category: ["Auriculares"] },
 
-    { id: 211, name: "Calculadora de 12 Digitos", price: 8000, isOffer: false, specs: "", img: "https://http2.mlstatic.com/D_NQ_NP_619445-MLA81883112856_012025-O.webp", images: ["https://http2.mlstatic.com/D_NQ_NP_831910-MLA83074096832_032025-O.webp"], category: ["Electronica", "Infantil"] },
+    { id: 211, name: "Calculadora de 12 Digitos", price: 8000, isOffer: false, outOfStock: true, specs: "", img: "https://http2.mlstatic.com/D_NQ_NP_619445-MLA81883112856_012025-O.webp", images: ["https://http2.mlstatic.com/D_NQ_NP_831910-MLA83074096832_032025-O.webp"], category: ["Electronica", "Infantil"] },
 
     { id: 212, name: "Cartel de Abierto", price: 18000, isOffer: false, outOfStock: true, specs: "", img: "https://www.impotekno.com/fotos/0308.jpg", images: ["https://http2.mlstatic.com/D_NQ_NP_2X_954625-MLA107738660647_022026-F.webp"], category: ["Luces"] },
 
-    { id: 213, name: "Auriculares Vincha BT con Orejitas", price: 8000, isOffer: false, outOfStock: false, specs: "", img: "https://http2.mlstatic.com/D_NQ_NP_742672-MLA82115742424_022025-O.webp", category: ["Auriculares"] },
+    { id: 213, name: "Auriculares Vincha BT con Orejitas", price: 8000, isOffer: false, outOfStock: true, specs: "", img: "https://http2.mlstatic.com/D_NQ_NP_742672-MLA82115742424_022025-O.webp", category: ["Auriculares"] },
 
-    { id: 214, name: "Vincha Max Time BT", price: 18000, isOffer: false, outOfStock: false, specs: "", img: "https://http2.mlstatic.com/D_NQ_NP_738585-MLA107460398988_032026-O.webp", images: ["https://www.impotekno.com/fotos/AU-14002.jpg"], category: ["Auriculares"] },
+    { id: 214, name: "Vincha Max Time BT", price: 18000, isOffer: false, outOfStock: true, specs: "", img: "https://http2.mlstatic.com/D_NQ_NP_738585-MLA107460398988_032026-O.webp", images: ["https://www.impotekno.com/fotos/AU-14002.jpg"], category: ["Auriculares"] },
 
-    { id: 215, name: "Repetidor WIFI", price: 16000, isOffer: false, specs: "Ofrece velocidades de transmisión inalámbrica de hasta 300 Mbps para ampliar la cobertura de Red.", img: "https://http2.mlstatic.com/D_NQ_NP_2X_731724-MLA95242893193_102025-F.webp", images: ["https://www.reyesdeloeste.com/fotos/10002.jpg"], category: ["Electronica", "Hogar"] },
+    { id: 215, name: "Repetidor WIFI", price: 16000, isOffer: false, outOfStock: false, specs: "Ofrece velocidades de transmisión inalámbrica de hasta 300 Mbps para ampliar la cobertura de Red.", img: "https://http2.mlstatic.com/D_NQ_NP_2X_731724-MLA95242893193_102025-F.webp", images: ["https://www.reyesdeloeste.com/fotos/10002.jpg"], category: ["Electronica", "Hogar"] },
 
     { id: 216, name: "Botella Sport 800ml", price: 16000, isOffer: false, outOfStock: true, specs: "", img: "https://www.impotekno.com/fotos/TW-827.jpg", category: ["Hogar"] },
 
-    { id: 217, name: "Soporte de Bici para Pared Gancho de Acero", price: 9500, isOffer: false, specs: "(Tornillos y Tarugos incluidos) <br> Fácil Instalación. <br> Ideal para ahorrar espacio. Muy buena calidad", img: "https://http2.mlstatic.com/D_NQ_NP_647486-MLA87775567052_072025-O.webp", category: ["Hogar", "Soportes"] },
+    { id: 217, name: "Soporte de Bici para Pared Gancho de Acero", price: 9500, isOffer: false, outOfStock: true, specs: "(Tornillos y Tarugos incluidos) <br> Fácil Instalación. <br> Ideal para ahorrar espacio. Muy buena calidad", img: "https://http2.mlstatic.com/D_NQ_NP_647486-MLA87775567052_072025-O.webp", category: ["Hogar", "Soportes"] },
 
-    { id: 218, name: "Control Remoto Universal TV BOX", price: 5000, isOffer: false, specs: "", img: "https://http2.mlstatic.com/D_NQ_NP_2X_807355-MLA93198106087_092025-F.webp", images: [""], category: ["Hogar"] },
+    { id: 218, name: "Control Remoto Universal TV BOX", price: 5000, isOffer: false, outOfStock: false, specs: "", img: "https://http2.mlstatic.com/D_NQ_NP_2X_807355-MLA93198106087_092025-F.webp", images: [""], category: ["Hogar"] },
 
-    { id: 219, name: "Contol Universal de Tele", price: 6000, isOffer: false, specs: "", img: "https://http2.mlstatic.com/D_NQ_NP_795984-MLA75453229659_032024-O.webp", images: [""], category: ["Hogar"] },
+    { id: 219, name: "Contol Universal de Tele", price: 6000, isOffer: false, outOfStock: false, specs: "", img: "https://http2.mlstatic.com/D_NQ_NP_795984-MLA75453229659_032024-O.webp", images: [""], category: ["Hogar"] },
 
     { id: 220, name: "Control Remoto Duplicador Universal", price: 7000, isOffer: false, outOfStock: false, specs: "", img: "https://http2.mlstatic.com/D_NQ_NP_991694-MLA96871399999_102025-O.webp", images: ["https://www.impotekno.com/fotos/MELECH-317.jpg"], category: ["Hogar"] },
 
-    { id: 221, name: "Kit de 3 Cepillos Metalicos", price: 4000, isOffer: false, specs: "", img: "https://http2.mlstatic.com/D_NQ_NP_751623-CBT99342800592_112025-O.webp", images: ["https://www.impotekno.com/fotos/3704.jpg"], category: ["Hogar"] },
+    { id: 221, name: "Kit de 3 Cepillos Metalicos", price: 4000, isOffer: false, outOfStock: false, specs: "", img: "https://http2.mlstatic.com/D_NQ_NP_751623-CBT99342800592_112025-O.webp", images: ["https://www.impotekno.com/fotos/3704.jpg"], category: ["Hogar"] },
 
-    { id: 222, name: "Cable Universal 4 en 1", price: 4500, isOffer: false, specs: "", img: "https://http2.mlstatic.com/D_NQ_NP_2X_904232-MLA91858519529_092025-F.webp", images: ["https://http2.mlstatic.com/D_NQ_NP_2X_777255-MLA91857844073_092025-F.webp"], category: ["Cables y Adaptadores"] },
+    { id: 222, name: "Cable Universal 4 en 1", price: 4500, isOffer: false, outOfStock: false, specs: "", img: "https://http2.mlstatic.com/D_NQ_NP_2X_904232-MLA91858519529_092025-F.webp", images: ["https://http2.mlstatic.com/D_NQ_NP_2X_777255-MLA91857844073_092025-F.webp"], category: ["Cables y Adaptadores"] },
 
     { id: 223, name: "Auto Cross 4x4 Control Metal", price: 30000, isOffer: false, outOfStock: true, specs: "", img: "https://http2.mlstatic.com/D_NQ_NP_927121-MLA111719884880_062026-O.webp", images: [""], category: ["Infantil"] },
 
@@ -2069,35 +2097,35 @@ const products = [
 
     { id: 225, name: "Kit 8 Brochas de Maquillaje", price: 6500, isOffer: false, outOfStock: true, specs: "", img: "https://greemos.com.ar/wp-content/uploads/QH-006.jpg", images: [""], category: ["Hogar"] },
 
-    { id: 226, name: " Auricular BT Ultrapods S07", price: 8000, isOffer: false, specs: "", img: "https://acdn-us.mitiendanube.com/stores/001/131/056/products/00ultrasx-6171e093ec6bd530ab17207895154229-1024-1024.webp", images: [""], category: ["Auriculares"] },
+    { id: 226, name: " Auricular BT Ultrapods S07", price: 8000, isOffer: false, outOfStock: true, specs: "", img: "https://acdn-us.mitiendanube.com/stores/001/131/056/products/00ultrasx-6171e093ec6bd530ab17207895154229-1024-1024.webp", images: [""], category: ["Auriculares"] },
 
-    { id: 227, name: "Batalla Naval", price: 15000, isOffer: false, specs: "Juego de Mesa.", img: "https://www.reyesdeloeste.com/fotos/610Y.jpg", images: [""], category: ["Infantil"] },
+    { id: 227, name: "Batalla Naval", price: 15000, isOffer: false, outOfStock: true, specs: "Juego de Mesa.", img: "https://www.reyesdeloeste.com/fotos/610Y.jpg", images: [""], category: ["Infantil"] },
 
     { id: 228, name: "Mini Ruleta", price: 15000, isOffer: false, outOfStock: true, specs: "Juego de Mesa.", img: "https://www.reyesdeloeste.com/fotos/608Y.jpg", images: [""], category: ["Infantil"] },
 
     { id: 229, name: "Juguete Velociraptor c/Accesorios", price: 21000, isOffer: false, outOfStock: true, specs: "", img: "https://www.reyesdeloeste.com/fotos/JY-25-462.jpg", images: [""], category: ["Infantil"] },
 
-    { id: 230, name: "Cable de Carga 240w con Soporte", price: 8000, isOffer: false, specs: "", img: "https://http2.mlstatic.com/D_Q_NP_2X_671977-CBT107502357552_032026-P.webp", images: ["https://http2.mlstatic.com/D_Q_NP_664622-MLA111826611542_062026-O.webp"], category: ["Hogar", "Electronica"] },
+    { id: 230, name: "Cable de Carga 240w con Soporte", price: 8000, isOffer: false, outOfStock: false, specs: "", img: "https://http2.mlstatic.com/D_Q_NP_2X_671977-CBT107502357552_032026-P.webp", images: ["https://http2.mlstatic.com/D_Q_NP_664622-MLA111826611542_062026-O.webp"], category: ["Hogar", "Electronica"] },
 
-    { id: 231, name: "Limpiador de Microondas", price: 3500, isOffer: true, specs: "", img: "https://http2.mlstatic.com/D_NQ_NP_932471-CBT111848095069_052026-O.webp", images: [""], category: ["Hogar"] },
+    { id: 231, name: "Limpiador de Microondas", price: 3500, isOffer: true, outOfStock: false, specs: "", img: "https://http2.mlstatic.com/D_NQ_NP_932471-CBT111848095069_052026-O.webp", images: [""], category: ["Hogar"] },
 
     { id: 232, name: "Juego de Mesa ¡Basta! 2.0", price: 20000, isOffer: false, outOfStock: true, specs: "", img: "https://www.impotekno.com/fotos/BTC-2.jpg", images: [""], category: ["Infantil"] },
 
     { id: 233, name: "Juego de Mesa ¡Basta! 3.0", price: 21000, isOffer: false, outOfStock: true, specs: "", img: "https://www.impotekno.com/fotos/BTC-3.jpg", images: [""], category: ["Infantil"] },
 
-    { id: 234, name: "Joystick PS4 de la Selección", price: 31000, isOffer: false, specs: "", img: "https://greemos.com.ar/wp-content/uploads/AF-404.jpg", images: ["https://insumaxinformatica.com.ar/img/Public/1073/4085-producto-2.jpg"], category: ["Infantil", "Electronica"] },
+    { id: 234, name: "Joystick PS4 de la Selección", price: 31000, isOffer: false, outOfStock: true, specs: "", img: "https://greemos.com.ar/wp-content/uploads/AF-404.jpg", images: ["https://insumaxinformatica.com.ar/img/Public/1073/4085-producto-2.jpg"], category: ["Infantil", "Electronica"] },
 
-    { id: 235, name: "Cargador Carga Rapida 65W", price: 13000, isOffer: false, specs: "", img: "https://www.impotekno.com/fotos/CC-59151.jpg", images: [""], category: ["Cables y Adaptadores"] },
+    { id: 235, name: "Cargador Carga Rapida 65W", price: 13000, isOffer: false, outOfStock: true, specs: "", img: "https://www.impotekno.com/fotos/CC-59151.jpg", images: [""], category: ["Cables y Adaptadores"] },
 
-    { id: 236, name: "Cargador Time USB Tipo C 18W", price: 4500, isOffer: false, specs: "", img: "https://http2.mlstatic.com/D_NQ_NP_696460-MLA92281537534_092025-O.webp", images: [""], category: ["Cables y Adaptadores"] },
+    { id: 236, name: "Cargador Time USB Tipo C 18W", price: 4500, isOffer: false, outOfStock: false, specs: "", img: "https://http2.mlstatic.com/D_NQ_NP_696460-MLA92281537534_092025-O.webp", images: [""], category: ["Cables y Adaptadores"] },
 
-    { id: 237, name: "Auriculares Bluetooth F9-5", price: 8500, isOffer: false, specs: "", img: "https://acdn-us.mitiendanube.com/stores/006/281/009/products/1024x1024-daniel-80dc6dc0cfc75036a517546619553156-1024-1024.webp", images: [""], category: ["Auriculares"] },
+    { id: 237, name: "Auriculares Bluetooth F9-5", price: 8500, isOffer: false, outOfStock: false, specs: "", img: "https://acdn-us.mitiendanube.com/stores/006/281/009/products/1024x1024-daniel-80dc6dc0cfc75036a517546619553156-1024-1024.webp", images: [""], category: ["Auriculares"] },
 
-    { id: 238, name: "Guantes con Luz", price: 12000, isOffer: false, specs: "", img: "https://http2.mlstatic.com/D_NQ_NP_621912-CBT80698502879_112024-O.webp", images: ["https://www.impotekno.com/fotos/G0308.jpg"], category: ["Hogar", "Luces"] },
+    { id: 238, name: "Guantes con Luz", price: 12000, isOffer: false, outOfStock: true, specs: "", img: "https://http2.mlstatic.com/D_NQ_NP_621912-CBT80698502879_112024-O.webp", images: ["https://www.impotekno.com/fotos/G0308.jpg"], category: ["Hogar", "Luces"] },
 
-    { id: 239, name: "Camara Infantil", price: 17000, isOffer: false, specs: "", img: "https://http2.mlstatic.com/D_NQ_NP_717730-MLA100079984507_122025-O.webp", images: [""], category: ["Infantil"] },
+    { id: 239, name: "Camara Infantil", price: 17000, isOffer: false, outOfStock: true, specs: "", img: "https://http2.mlstatic.com/D_NQ_NP_717730-MLA100079984507_122025-O.webp", images: [""], category: ["Infantil"] },
 
-    { id: 240, name: "Micrófono Inalámbrico K9", price: 11000, isOffer: false, specs: "", img: "https://http2.mlstatic.com/D_NQ_NP_875915-MLA101071036315_122025-O.webp", images: [""], category: ["Electronica"] },
+    { id: 240, name: "Micrófono Inalámbrico K9", price: 11000, isOffer: false, outOfStock: true, specs: "", img: "https://http2.mlstatic.com/D_NQ_NP_875915-MLA101071036315_122025-O.webp", images: [""], category: ["Electronica"] },
 
     { id: 241, name: "Micrófono Inalámbrico K8", price: 8500, isOffer: false, outOfStock: true, specs: "", img: "https://http2.mlstatic.com/D_NQ_NP_754210-MLA87920493362_072025-O.webp", images: [""], category: ["Electronica"] },
 
@@ -2105,7 +2133,7 @@ const products = [
 
 ];
 
-const categories = ['Todos', 'Hogar', 'Auriculares', 'Infantil', 'Electronica', 'Soportes', 'Cables y Adaptadores', 'Luces', 'Deporte', 'Invierno', 'Parlantes'];
+const categories = ['Todos', 'Hogar', 'Auriculares', 'Parlantes', 'Infantil', 'Electronica', 'Soportes', 'Cables y Adaptadores', 'Luces', 'Invierno', 'Verano'];
 
 const faqs = [
     { q: '¿Que medios de pagos aceptan?', a: 'Aceptamos efectivo, en caso de no tener y no poder conseguirlo tambien podemos aceptar medios de pago electronico.' },
