@@ -1730,6 +1730,151 @@
             .page-enter, .is-entering .cart-item, .total-pop, .cart-empty-icon { animation: none; }
             .cat-pill, .search-wrap input, .cart-item { transition-duration: 0.01s; }
         }
+
+        /* ===== BRILLO DEL LOGO ===== */
+        .logo-shine { position: relative; display: inline-flex; border-radius: 50%; overflow: hidden; flex-shrink: 0; }
+        .logo-shine::after {
+            content: ''; position: absolute; inset: 0; pointer-events: none;
+            background: linear-gradient(110deg, transparent 35%, rgba(255,255,255,0.65) 50%, transparent 65%);
+            transform: translateX(-120%);
+            animation: logoShine 1.4s ease-out 0.9s 1;
+        }
+        .navbar-logo:hover .logo-shine::after { animation: logoShineHover 0.9s ease-out; }
+        @keyframes logoShine { from { transform: translateX(-120%); } to { transform: translateX(120%); } }
+        @keyframes logoShineHover { from { transform: translateX(-120%); } to { transform: translateX(120%); } }
+
+        /* ===== REBOTE EN CONTADORES (Conócenos) ===== */
+        .stat-number.pop { display: inline-block; animation: totalPop 0.5s cubic-bezier(0.34, 1.6, 0.64, 1); }
+
+        /* ===== HERO: zoom lento + título palabra por palabra ===== */
+        .hero-slide .hero-bg { transform: scale(1); transition: transform 0s linear 0.9s; }
+        .hero-slide.active .hero-bg { transform: scale(1.12); transition: transform 7s ease-out; }
+        .hw-mask { display: inline-block; overflow: hidden; vertical-align: top; padding-bottom: 0.15em; margin-bottom: -0.15em; }
+        .hw { display: inline-block; opacity: 0; transform: translateY(115%); transition: opacity 0.25s ease, transform 0.25s ease; }
+        .hero-ready .hero-slide.active .hw {
+            opacity: 1; transform: none;
+            transition: opacity 0.7s cubic-bezier(0.22, 1, 0.36, 1), transform 0.7s cubic-bezier(0.22, 1, 0.36, 1);
+            transition-delay: calc(var(--i, 0) * 45ms + 0.2s);
+        }
+        .hero-content p, .hero-buttons { opacity: 0; transform: translateY(14px); transition: opacity 0.25s ease, transform 0.25s ease; }
+        .hero-ready .hero-slide.active .hero-content p { opacity: 1; transform: none; transition: opacity 0.7s ease 0.75s, transform 0.7s ease 0.75s; }
+        .hero-ready .hero-slide.active .hero-buttons { opacity: 1; transform: none; transition: opacity 0.7s ease 0.95s, transform 0.7s ease 0.95s; }
+
+        /* ===== WHATSAPP FLOTANTE: pulso ===== */
+        .wa-float::before, .wa-float::after {
+            content: ''; position: absolute; inset: 0; border-radius: 50%;
+            background: var(--whatsapp); opacity: 0; z-index: -1; pointer-events: none;
+            animation: waPulse 4.5s ease-out infinite;
+        }
+        .wa-float::after { animation-delay: 0.35s; }
+        .wa-float:hover::before, .wa-float:hover::after { animation: none; }
+        @keyframes waPulse {
+            0%   { transform: scale(1);   opacity: 0.5; }
+            22%  { transform: scale(1.75); opacity: 0; }
+            100% { transform: scale(1.75); opacity: 0; }
+        }
+
+        /* ===== VISOR DE FOTOS: zoom con gestos ===== */
+        .zoom-overlay { touch-action: none; transition: opacity 0.35s ease, background 0.2s; }
+        .zoom-overlay img { touch-action: none; user-select: none; -webkit-user-select: none; -webkit-user-drag: none; will-change: transform; transition: transform 0.35s cubic-bezier(0.22, 1, 0.36, 1); }
+
+        /* ===== GALERÍA DEL DETALLE: deslizamiento ===== */
+        @keyframes slideFromRight { from { opacity: 0; transform: translateX(44px); } to { opacity: 1; transform: none; } }
+        @keyframes slideFromLeft  { from { opacity: 0; transform: translateX(-44px); } to { opacity: 1; transform: none; } }
+        .detail-main-img.slide-next > * { animation: slideFromRight 0.4s cubic-bezier(0.22, 1, 0.36, 1); }
+        .detail-main-img.slide-prev > * { animation: slideFromLeft 0.4s cubic-bezier(0.22, 1, 0.36, 1); }
+        .fade-in.gallery-nav { animation: none; }
+
+        /* ===== LIQUID GLASS: ayuda y contacto ===== */
+        .help-card, .contact-info, .faq-section {
+            position: relative; overflow: hidden;
+            background: linear-gradient(160deg, rgba(255,255,255,0.92) 0%, rgba(255,255,255,0.55) 100%);
+            backdrop-filter: blur(22px) saturate(200%);
+            -webkit-backdrop-filter: blur(22px) saturate(200%);
+            border: 1px solid rgba(255,255,255,0.95);
+            border-radius: 22px;
+            box-shadow: inset 0 1px 0 #fff, inset 0 -1px 0 rgba(0,0,0,0.04), 0 0 0 1px rgba(0,0,0,0.04), 0 8px 28px rgba(0,0,0,0.07);
+            transition: transform 0.5s cubic-bezier(0.34, 1.4, 0.64, 1), box-shadow 0.4s ease;
+        }
+        .help-card::before, .contact-info::before, .faq-section::before {
+            content: ''; position: absolute; top: -50%; left: -40%; width: 70%; height: 60%;
+            background: linear-gradient(135deg, rgba(255,255,255,0.7) 0%, rgba(255,255,255,0) 60%);
+            transform: rotate(25deg); pointer-events: none; transition: all 0.6s;
+        }
+        .help-card:hover, .contact-info:hover {
+            transform: translateY(-5px);
+            box-shadow: inset 0 1px 0 #fff, inset 0 -1px 0 rgba(0,0,0,0.05), 0 0 0 1px rgba(0,0,0,0.05), 0 18px 40px rgba(0,0,0,0.12);
+        }
+        .help-card:hover::before, .contact-info:hover::before { top: -30%; left: -20%; }
+        .help-card-icon, .contact-icon {
+            background: rgba(255,255,255,0.9); border: 1px solid rgba(255,255,255,0.95);
+            box-shadow: 0 4px 12px rgba(0,0,0,0.06); transition: all 0.4s cubic-bezier(0.23, 1, 0.32, 1);
+        }
+        .help-card:hover .help-card-icon, .contact-info .contact-row:hover .contact-icon { background: var(--fg); color: #fff; transform: scale(1.08) rotate(6deg); }
+        .contact-map { border-radius: 22px; border: 1px solid rgba(255,255,255,0.95); box-shadow: 0 0 0 1px rgba(0,0,0,0.04), 0 8px 28px rgba(0,0,0,0.07); }
+        .faq-item { background: rgba(255,255,255,0.55); border: 1px solid rgba(0,0,0,0.06); border-radius: 14px; transition: background 0.3s, box-shadow 0.3s; }
+        .faq-item[open] { background: #fff; box-shadow: 0 6px 18px rgba(0,0,0,0.06); }
+
+        /* ===== LIQUID GLASS: footer ===== */
+        .footer {
+            background:
+                radial-gradient(520px 280px at 12% 0%, rgba(99,102,241,0.22), transparent 65%),
+                radial-gradient(480px 260px at 90% 100%, rgba(236,72,153,0.16), transparent 65%),
+                #111;
+        }
+        .footer-container { gap: 24px; }
+        .footer-col {
+            position: relative; padding: 24px; border-radius: 24px;
+            background: linear-gradient(160deg, rgba(255,255,255,0.12) 0%, rgba(255,255,255,0.03) 100%);
+            backdrop-filter: blur(18px) saturate(180%);
+            -webkit-backdrop-filter: blur(18px) saturate(180%);
+            border: 1px solid rgba(255,255,255,0.14);
+            box-shadow: inset 0 1px 0 rgba(255,255,255,0.28), inset 0 -1px 0 rgba(255,255,255,0.04), 0 12px 32px rgba(0,0,0,0.35);
+            transition: transform 0.45s cubic-bezier(0.34, 1.4, 0.64, 1);
+        }
+        .footer-col:hover { transform: translateY(-4px); }
+        .footer .social-icon-link {
+            background: linear-gradient(180deg, rgba(255,255,255,0.2), rgba(255,255,255,0.05));
+            border: 1px solid rgba(255,255,255,0.18);
+            box-shadow: inset 0 1px 0 rgba(255,255,255,0.35), 0 4px 12px rgba(0,0,0,0.3);
+        }
+        .btn-whatsapp-footer { box-shadow: inset 0 1px 0 rgba(255,255,255,0.4), 0 4px 15px rgba(37,211,102,0.3); }
+
+        /* ===== CARRITO: microinteracciones ===== */
+        @keyframes cartItemOut { to { opacity: 0; transform: translateX(48px) scale(0.96); } }
+        .cart-item.removing { animation: cartItemOut 0.32s ease forwards; pointer-events: none; }
+        @keyframes cartWiggle {
+            0% { transform: rotate(0); } 20% { transform: rotate(-18deg); } 40% { transform: rotate(14deg); }
+            60% { transform: rotate(-9deg); } 80% { transform: rotate(5deg); } 100% { transform: rotate(0); }
+        }
+        .cart-wiggle { animation: cartWiggle 0.6s ease; transform-origin: 50% 60%; }
+
+        /* ===== ¿POR QUÉ ELEGIRNOS? — de a dos en celular ===== */
+        @media (max-width: 450px) {
+            .why-section { padding: 48px 0; }
+            .why-section .section-header { margin-bottom: 28px; padding: 0 14px; }
+            .why-grid { grid-template-columns: repeat(2, 1fr); gap: 10px; padding: 0 10px; }
+            .why-card { padding: 20px 12px; border-radius: 20px; }
+            .why-icon { width: 54px; height: 54px; margin-bottom: 14px; border-radius: 16px; }
+            .why-icon svg { width: 26px; height: 26px; }
+            .why-card h3 { font-size: 14px; margin-bottom: 6px; }
+            .why-card p { font-size: 12px; line-height: 1.45; }
+        }
+
+        @media (prefers-reduced-motion: reduce) {
+            .logo-shine::after, .wa-float::before, .wa-float::after, .stat-number.pop, .cart-wiggle,
+            .detail-main-img.slide-next > *, .detail-main-img.slide-prev > * { animation: none; }
+            .hw, .hero-content p, .hero-buttons { opacity: 1 !important; transform: none !important; transition: none !important; }
+            .hero-slide.active .hero-bg { transform: none; transition: none; }
+        }
+
+        /* ===== FOOTER: brillo que sigue al mouse (con la inclinación 3D) ===== */
+        .footer-col::after {
+            content: ''; position: absolute; inset: 0; border-radius: inherit; pointer-events: none;
+            background: radial-gradient(circle at var(--gx, 50%) var(--gy, 50%), rgba(255,255,255,0.22) 0%, transparent 55%);
+            opacity: 0; transition: opacity 0.3s ease;
+        }
+        .footer-col:hover::after { opacity: 1; }
 </style>
 </head>
 <body>
@@ -1761,7 +1906,7 @@
 <nav class="navbar">
     <div class="navbar-inner">
         <div class="navbar-logo" onclick="navigate('home', {resetFilters:true})">
-            <img src="importodocyg-logo.jpg" alt="Importodo CyG Logo">
+            <div class="logo-shine"><img src="importodocyg-logo.jpg" alt="Importodo CyG Logo"></div>
             <span>"Todo lo que necesitas en un solo lugar"</span>
         </div>
         <div class="nav-links" id="navLinks">
@@ -2440,6 +2585,8 @@ let cart = loadCart();
 let _pageEnter = false;
 let _cartShownTotal = 0;
 let _cartAnimToken = 0;
+let _galleryDir = 0;
+let _lastBadgeCount = 0;
 let searchQuery = '';
 let selectedCategory = 'Todos';
 let sortOrder = 'default';
@@ -2504,9 +2651,15 @@ function addToCart(productId) {
 }
 
 function removeFromCart(productId) {
-    cart = cart.filter(i => i.product.id !== productId);
-    updateCartBadge();
-    renderSection();
+    var doRemove = function() {
+        cart = cart.filter(i => i.product.id !== productId);
+        updateCartBadge();
+        renderSection();
+    };
+    var el = currentSection === 'cart' ? document.querySelector('.cart-item[data-pid="' + productId + '"]') : null;
+    var reduce = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    if (el && !reduce) { el.classList.add('removing'); setTimeout(doRemove, 320); }
+    else doRemove();
 }
 
 function updateQty(productId, delta) {
@@ -2523,6 +2676,7 @@ function cartCount() { return cart.reduce((s, i) => s + i.quantity, 0); }
 
 function updateCartBadge() {
     saveCart();
+    cartIconWiggle();
     const count = cartCount();
     const nb = document.getElementById('navCartBadge');
     const mb = document.getElementById('mobileCartBadge');
@@ -3005,7 +3159,7 @@ function renderHome() {
         html += `<div class="product-grid">`;
         filtered.forEach((p, idx) => {
             const allImgs = [p.img, ...(p.images || [])];
-            const unique = [...new Set(allImgs)];
+            const unique = [...new Set(allImgs.filter(function(x){ return x && String(x).trim(); }))];
             const catLabel = Array.isArray(p.category) ? p.category.join(' · ') : p.category;
             const cardId = `card-${p.id}`;
             html += `
@@ -3030,11 +3184,12 @@ function renderHome() {
 }
 
 function renderDetail() {
+    const gdir = _galleryDir; _galleryDir = 0;
     const product = products.find(p => p.id === selectedProductId);
     if (!product) return '<p>Producto no encontrado</p>';
 
     const allImages = [product.img, ...(product.images || [])];
-    const unique    = [...new Set(allImages)];
+    const unique    = [...new Set(allImages.filter(function(x){ return x && String(x).trim(); }))];
     const hasVideo  = !!product.video;
     const total     = unique.length + (hasVideo ? 1 : 0);
     const hasMultiple   = total > 1;
@@ -3109,13 +3264,13 @@ function renderDetail() {
         : '';
 
     let html = `
-    <div class="fade-in">
+    <div class="fade-in${gdir ? ' gallery-nav' : ''}">
         <button class="detail-back" onclick="navigateBack()">← Volver al catálogo</button>
         <div class="detail-layout">
             <div class="detail-gallery">
                 ${product.isOffer ? '<span class="offer-badge" style="z-index:20">OFERTA</span>' : ''}
                 ${product.outOfStock ? '<span class="stock-badge" style="z-index:20">POR PEDIDO</span>' : ''}
-                <div class="detail-main-img" id="mainMediaWrap">
+                <div class="detail-main-img${gdir > 0 ? ' slide-next' : gdir < 0 ? ' slide-prev' : ''}" id="mainMediaWrap">
                     ${mainMedia}
                 </div>
                 ${arrowsHTML}
@@ -3171,11 +3326,13 @@ function renderDetail() {
 }
 
 function changeImg(dir, total) {
+    _galleryDir = dir > 0 ? 1 : -1;
     activeImgIndex = (activeImgIndex + dir + total) % total;
     renderSection();
 }
 
 function setActiveImg(i) {
+    _galleryDir = i > activeImgIndex ? 1 : -1;
     activeImgIndex = i;
     renderSection();
 }
@@ -3272,7 +3429,7 @@ function renderCart() {
     const waIcon = '<svg viewBox="0 0 16 16"><path d="M13.601 2.326A7.854 7.854 0 0 0 7.994 0C3.627 0 .068 3.558.064 7.926c0 1.399.366 2.76 1.057 3.965L0 16l4.204-1.102a7.933 7.933 0 0 0 3.79.965h.004c4.368 0 7.926-3.558 7.93-7.93A7.898 7.898 0 0 0 13.6 2.326zM7.994 14.521a6.573 6.573 0 0 1-3.356-.92l-.24-.144-2.494.654.666-2.433-.156-.251a6.56 6.56 0 0 1-1.007-3.505c0-3.626 2.957-6.584 6.591-6.584a6.56 6.56 0 0 1 4.66 1.931 6.557 6.557 0 0 1 1.928 4.66c-.004 3.639-2.961 6.592-6.592 6.592zm3.615-4.934c-.197-.099-1.17-.578-1.353-.646-.182-.065-.315-.099-.445.099-.133.197-.513.646-.627.775-.114.133-.232.148-.43.05-.197-.1-.836-.308-1.592-.985-.59-.525-.985-1.175-1.103-1.372-.114-.198-.011-.304.088-.403.087-.088.197-.232.296-.346.1-.114.133-.198.198-.33.065-.134.034-.248-.015-.347-.05-.099-.445-1.076-.612-1.47-.16-.389-.323-.335-.445-.34-.114-.007-.247-.007-.38-.007a.729.729 0 0 0-.529.247c-.182.198-.691.677-.691 1.654 0 .977.71 1.916.81 2.049.098.133 1.394 2.132 3.383 2.992.47.205.84.326 1.129.418.475.152.904.129 1.246.08.38-.058 1.171-.48 1.338-.943.164-.464.164-.86.114-.943-.049-.084-.182-.133-.38-.232z"/></svg>';
 
     let itemsHTML = cart.map((item, idx) => `
-        <div class="cart-item" style="--i:${idx}">
+        <div class="cart-item" data-pid="${item.product.id}" style="--i:${idx}">
             <div class="cart-item-left" onclick="viewProduct(${item.product.id})" style="cursor:pointer">
                 <img src="${item.product.img}" alt="${item.product.name}">
                 <div class="cart-item-info">
@@ -3524,12 +3681,14 @@ function openZoom(src) {
     const img = document.getElementById('zoomImg');
     if (!ov || !img || !src) return;
     img.src = src;
+    _zReset();
     ov.classList.add('open');
     document.body.style.overflow = 'hidden';
 }
 function closeZoom() {
     const ov = document.getElementById('zoomOverlay');
     if (ov) ov.classList.remove('open');
+    _zReset();
     document.body.style.overflow = '';
 }
 document.addEventListener('keydown', function(e) { if (e.key === 'Escape') closeZoom(); });
@@ -3675,7 +3834,7 @@ document.addEventListener('touchend', function(e) {
         var prod = products.find(function(p){ return p.id === selectedProductId; });
         if (!prod) return;
         var imgs = [prod.img].concat(prod.images || []);
-        var total = [...new Set(imgs)].length + (prod.video ? 1 : 0);
+        var total = [...new Set(imgs.filter(function(x){ return x && String(x).trim(); }))].length + (prod.video ? 1 : 0);
         if (total <= 1) return;
         // Mirror convention: swipe LEFT → next (image moves left, next appears from right)
         changeImg(dx < 0 ? 1 : -1, total);
@@ -3799,7 +3958,7 @@ function animateCounter(el, target, duration) {
         var eased = 1 - Math.pow(1 - p, 3);
         el.textContent = '+' + Math.floor(eased * target).toLocaleString('es-AR');
         if (p < 1) requestAnimationFrame(step);
-        else el.textContent = '+' + target.toLocaleString('es-AR');
+        else { el.textContent = '+' + target.toLocaleString('es-AR'); el.classList.add('pop'); }
     }
     requestAnimationFrame(step);
 }
@@ -3856,6 +4015,186 @@ window.addEventListener('scroll', function() {
     var shift = (progress - 0.5) * 60;
     media.style.transform = 'translateY(' + shift.toFixed(1) + 'px) scale(1.02)';
 }, { passive: true });
+
+
+// ===== ÍCONO DEL CARRITO: wiggle =====
+function cartIconWiggle() {
+    var c = cartCount();
+    if (c === _lastBadgeCount) return;
+    _lastBadgeCount = c;
+    document.querySelectorAll('.nav-cart-btn svg, .mobile-cart-btn svg').forEach(function(sv) {
+        sv.classList.remove('cart-wiggle');
+        void sv.getBoundingClientRect();
+        sv.classList.add('cart-wiggle');
+    });
+}
+
+// ===== HERO: título palabra por palabra =====
+function splitHeroWords() {
+    var n = 0;
+    function walk(node) {
+        Array.from(node.childNodes).forEach(function(ch) {
+            if (ch.nodeType === 3) {
+                var frag = document.createDocumentFragment();
+                ch.textContent.split(/(\s+)/).forEach(function(part) {
+                    if (!part) return;
+                    if (/^\s+$/.test(part)) { frag.appendChild(document.createTextNode(' ')); return; }
+                    var mask = document.createElement('span'); mask.className = 'hw-mask';
+                    var w = document.createElement('span'); w.className = 'hw';
+                    w.style.setProperty('--i', Math.min(n++, 18));
+                    w.textContent = part;
+                    mask.appendChild(w); frag.appendChild(mask);
+                });
+                node.replaceChild(frag, ch);
+            } else if (ch.nodeType === 1 && ch.tagName !== 'BR') {
+                walk(ch);
+            }
+        });
+    }
+    document.querySelectorAll('.hero-content').forEach(function(c) {
+        n = 0;
+        c.querySelectorAll('h2, h1').forEach(walk);
+    });
+    setTimeout(function() {
+        var h = document.getElementById('heroSection');
+        if (h) h.classList.add('hero-ready');
+    }, 150);
+}
+splitHeroWords();
+
+// ===== TARJETAS: inclinación 3D (solo compu con mouse) =====
+var _tiltCard = null, _tiltRaf = 0;
+(function() {
+    if (!window.matchMedia) return;
+    if (!matchMedia('(hover: hover) and (pointer: fine)').matches) return;
+    if (matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+    function resetTilt(card) {
+        if (!card) return;
+        card.style.removeProperty('transform');
+        card.style.removeProperty('transition');
+    }
+    document.addEventListener('mousemove', function(e) {
+        var card = e.target.closest ? e.target.closest('.product-card, .footer-col') : null;
+        if (_tiltCard && _tiltCard !== card) { resetTilt(_tiltCard); _tiltCard = null; }
+        if (!card) return;
+        if (card.classList.contains('product-card') && !card.classList.contains('revealed') && !card.classList.contains('no-anim')) return;
+        _tiltCard = card;
+        var cx = e.clientX, cy = e.clientY;
+        if (_tiltRaf) return;
+        _tiltRaf = requestAnimationFrame(function() {
+            _tiltRaf = 0;
+            if (_tiltCard !== card) return;
+            var r = card.getBoundingClientRect();
+            var px = (cx - r.left) / r.width - 0.5, py = (cy - r.top) / r.height - 0.5;
+            var isFooter = card.classList.contains('footer-col');
+            var deg = isFooter ? 9 : 13, lift = isFooter ? 4 : 8, grow = isFooter ? 1.01 : 1.035;
+            card.style.setProperty('--gx', ((px + 0.5) * 100).toFixed(1) + '%');
+            card.style.setProperty('--gy', ((py + 0.5) * 100).toFixed(1) + '%');
+            card.style.setProperty('transition', 'transform 0.12s ease-out, box-shadow 0.4s ease', 'important');
+            card.style.setProperty('transform', 'perspective(800px) translateY(-' + lift + 'px) scale(' + grow + ') rotateX(' + (-py * deg).toFixed(2) + 'deg) rotateY(' + (px * deg).toFixed(2) + 'deg)', 'important');
+        });
+    }, { passive: true });
+    document.addEventListener('mouseout', function(e) {
+        if (!e.relatedTarget && _tiltCard) { resetTilt(_tiltCard); _tiltCard = null; }
+    });
+})();
+
+// ===== VISOR DE FOTOS: pellizcar, arrastrar, doble toque, deslizar para cerrar =====
+var _z = { s: 1, x: 0, y: 0 };
+var _zt = { mode: null, d0: 0, s0: 1, sx: 0, sy: 0, x0: 0, y0: 0, last: 0, mouse: false };
+function _zImg() { return document.getElementById('zoomImg'); }
+function _zOv()  { return document.getElementById('zoomOverlay'); }
+function _zOpen() { var o = _zOv(); return !!(o && o.classList.contains('open')); }
+function _zApply(anim) {
+    var i = _zImg(); if (!i) return;
+    i.style.transition = anim ? 'transform 0.3s cubic-bezier(0.22, 1, 0.36, 1)' : 'none';
+    i.style.transform = 'translate(' + _z.x + 'px,' + _z.y + 'px) scale(' + _z.s + ')';
+}
+function _zReset() {
+    _z.s = 1; _z.x = 0; _z.y = 0; _zt.mode = null;
+    var i = _zImg(), o = _zOv();
+    if (i) { i.style.transition = ''; i.style.transform = ''; }
+    if (o) o.style.background = '';
+}
+function _zClamp() {
+    var i = _zImg(); if (!i || _z.s <= 1) return;
+    var mx = i.offsetWidth * (_z.s - 1) / 2, my = i.offsetHeight * (_z.s - 1) / 2;
+    _z.x = Math.max(-mx, Math.min(mx, _z.x));
+    _z.y = Math.max(-my, Math.min(my, _z.y));
+}
+function _zDist(t) { return Math.hypot(t[0].clientX - t[1].clientX, t[0].clientY - t[1].clientY); }
+
+document.addEventListener('touchstart', function(e) {
+    if (!_zOpen() || e.target.id !== 'zoomImg') return;
+    if (e.touches.length === 2) {
+        _zt.mode = 'pinch'; _zt.d0 = _zDist(e.touches); _zt.s0 = _z.s;
+    } else if (e.touches.length === 1) {
+        var t = e.touches[0], now = Date.now();
+        if (now - _zt.last < 300 && Math.abs(t.clientX - _zt.sx) < 30 && Math.abs(t.clientY - _zt.sy) < 30) {
+            _z.s = _z.s > 1 ? 1 : 2.5;
+            if (_z.s === 1) { _z.x = 0; _z.y = 0; }
+            _zApply(true); _zt.last = 0; _zt.mode = null; return;
+        }
+        _zt.last = now; _zt.mode = 'pan';
+        _zt.sx = t.clientX; _zt.sy = t.clientY; _zt.x0 = _z.x; _zt.y0 = _z.y;
+    }
+}, { passive: true });
+
+document.addEventListener('touchmove', function(e) {
+    if (!_zOpen()) return;
+    e.preventDefault();
+    if (_zt.mode === 'pinch' && e.touches.length === 2) {
+        _z.s = Math.max(0.8, Math.min(5, _zt.s0 * _zDist(e.touches) / _zt.d0));
+        _zClamp(); _zApply(false);
+    } else if (_zt.mode === 'pan' && e.touches.length === 1) {
+        var t = e.touches[0], dx = t.clientX - _zt.sx, dy = t.clientY - _zt.sy;
+        if (_z.s > 1) {
+            _z.x = _zt.x0 + dx; _z.y = _zt.y0 + dy; _zClamp();
+        } else {
+            _z.x = 0; _z.y = dy;
+            var o = _zOv();
+            if (o) o.style.background = 'rgba(0,0,0,' + (0.93 * (1 - Math.min(Math.abs(dy) / 300, 1))).toFixed(3) + ')';
+        }
+        _zApply(false);
+    }
+}, { passive: false });
+
+document.addEventListener('touchend', function(e) {
+    if (!_zOpen()) return;
+    if (e.touches.length === 1 && _zt.mode === 'pinch') {
+        var t = e.touches[0];
+        _zt.mode = 'pan'; _zt.sx = t.clientX; _zt.sy = t.clientY; _zt.x0 = _z.x; _zt.y0 = _z.y;
+        return;
+    }
+    if (e.touches.length > 0 || !_zt.mode) return;
+    _zt.mode = null;
+    if (_z.s <= 1) {
+        if (Math.abs(_z.y) > 110 && _z.s === 1) { closeZoom(); return; }
+        _z.s = 1; _z.x = 0; _z.y = 0;
+        var o = _zOv(); if (o) o.style.background = '';
+    } else { _zClamp(); }
+    _zApply(true);
+}, { passive: true });
+
+// compu: rueda para acercar, arrastrar para mover
+document.addEventListener('wheel', function(e) {
+    if (!_zOpen()) return;
+    e.preventDefault();
+    _z.s = Math.max(1, Math.min(5, _z.s * (e.deltaY < 0 ? 1.15 : 1 / 1.15)));
+    if (_z.s === 1) { _z.x = 0; _z.y = 0; }
+    _zClamp(); _zApply(false);
+}, { passive: false });
+document.addEventListener('mousedown', function(e) {
+    if (!_zOpen() || e.target.id !== 'zoomImg' || _z.s <= 1) return;
+    _zt.mouse = true; _zt.sx = e.clientX; _zt.sy = e.clientY; _zt.x0 = _z.x; _zt.y0 = _z.y;
+    e.preventDefault();
+});
+document.addEventListener('mousemove', function(e) {
+    if (!_zt.mouse) return;
+    _z.x = _zt.x0 + (e.clientX - _zt.sx); _z.y = _zt.y0 + (e.clientY - _zt.sy);
+    _zClamp(); _zApply(false);
+});
+document.addEventListener('mouseup', function() { _zt.mouse = false; });
 
 // ===== INIT =====
 updateCartBadge();
