@@ -1875,6 +1875,234 @@
             opacity: 0; transition: opacity 0.3s ease;
         }
         .footer-col:hover::after { opacity: 1; }
+
+        /* ===== LIQUID GLASS: Productos similares y Ofertas del carrito =====
+           No se toca la imagen (img) para que las fotos con fondo blanco se vean igual que antes. */
+        .related-scroll { padding: 14px 0 26px; }
+        .related-card, .cart-offer-card {
+            position: relative; overflow: hidden;
+            background: linear-gradient(160deg, rgba(255,255,255,0.95) 0%, rgba(255,255,255,0.55) 100%);
+            backdrop-filter: blur(18px) saturate(190%);
+            -webkit-backdrop-filter: blur(18px) saturate(190%);
+            border: 1px solid rgba(255,255,255,0.95);
+            border-radius: 20px;
+            box-shadow: inset 0 1px 0 #fff, inset 0 -1px 0 rgba(0,0,0,0.04), 0 0 0 1px rgba(0,0,0,0.05), 0 6px 20px rgba(0,0,0,0.07);
+            transition: transform 0.5s cubic-bezier(0.34, 1.4, 0.64, 1), box-shadow 0.4s ease;
+        }
+        /* reflejo de luz en diagonal (queda detrás del contenido) */
+        .related-card::before, .cart-offer-card::before {
+            content: ''; position: absolute; top: -50%; left: -45%; width: 70%; height: 55%;
+            background: linear-gradient(135deg, rgba(255,255,255,0.75) 0%, rgba(255,255,255,0) 60%);
+            transform: rotate(25deg); pointer-events: none; z-index: 0;
+            transition: top 0.6s ease, left 0.6s ease;
+        }
+        .related-card > :not(.offer-badge), .cart-offer-card > :not(.offer-badge) { position: relative; z-index: 1; }
+        .related-card:hover, .cart-offer-card:hover {
+            transform: translateY(-6px) scale(1.02);
+            box-shadow: inset 0 1px 0 #fff, inset 0 -1px 0 rgba(0,0,0,0.05), 0 0 0 1px rgba(0,0,0,0.06), 0 16px 36px rgba(0,0,0,0.14);
+        }
+        .related-card:hover::before, .cart-offer-card:hover::before { top: -30%; left: -20%; }
+        .related-card:active, .cart-offer-card:active { transform: scale(0.97); }
+        .related-card .offer-badge, .cart-offer-card .offer-badge { z-index: 5; }
+
+        /* botón "Añadir" de las ofertas: vidrio negro, igual que el resto */
+        .cart-offer-card button {
+            background: linear-gradient(180deg, rgba(255,255,255,0.17) 0%, rgba(255,255,255,0) 50%), #0a0a0c;
+            color: #fff; border: 1px solid rgba(255,255,255,0.14);
+            box-shadow: inset 0 1px 0 rgba(255,255,255,0.3), inset 0 -8px 14px rgba(0,0,0,0.4), 0 4px 12px rgba(0,0,0,0.22);
+            transition: all 0.3s cubic-bezier(0.34, 1.45, 0.64, 1);
+        }
+        .cart-offer-card button:hover { transform: translateY(-2px) scale(1.03); }
+        .cart-offer-card button:active { transform: scale(0.94); }
+
+        /* flechas de "Productos similares": vidrio */
+        .related-arrow {
+            background: linear-gradient(160deg, rgba(255,255,255,0.95), rgba(255,255,255,0.6));
+            backdrop-filter: blur(14px) saturate(180%);
+            -webkit-backdrop-filter: blur(14px) saturate(180%);
+            border: 1px solid rgba(255,255,255,0.95);
+            box-shadow: inset 0 1px 0 #fff, 0 0 0 1px rgba(0,0,0,0.05), 0 6px 16px rgba(0,0,0,0.14);
+            transition: all 0.3s cubic-bezier(0.34, 1.45, 0.64, 1);
+        }
+        .related-arrow:hover { background: #0a0a0c; color: #fff; transform: scale(1.08); }
+
+        @media (prefers-reduced-motion: reduce) {
+            .related-card, .cart-offer-card, .related-arrow, .cart-offer-card button { transition-duration: 0.01s; }
+        }
+
+        /* ===== BOTÓN "VACIAR CARRITO": píldora roja (misma estética que el tachito) ===== */
+        .cart-clear {
+            display: inline-flex; align-items: center; gap: 6px;
+            padding: 8px 14px; border-radius: 999px; font-size: 13px; font-weight: 600;
+            color: var(--destructive); background: rgba(255,59,48,0.08);
+            border: 1px solid rgba(255,59,48,0.14);
+            transition: all 0.3s cubic-bezier(0.34, 1.45, 0.64, 1);
+        }
+        .cart-clear svg { width: 15px; height: 15px; }
+        .cart-clear:hover { background: rgba(255,59,48,0.16); color: var(--destructive); transform: translateY(-1px) scale(1.03); }
+        .cart-clear:active { transform: scale(0.94); }
+
+        /* ===== AYUDA y CONTACTO: mismo espacio bajo el navbar que el carrito ===== */
+        .help-section, .contact-section { padding-top: 32px; }
+
+        /* ===== TRANSICIÓN LATERAL ENTRE VISTAS (celular) ===== */
+        @keyframes slideInR { from { opacity: 0; transform: translateX(56px); }  to { opacity: 1; transform: none; } }
+        @keyframes slideInL { from { opacity: 0; transform: translateX(-56px); } to { opacity: 1; transform: none; } }
+
+        /* ===== BARRA INFERIOR (celular) ===== */
+        :root { --dock-b: calc(14px + env(safe-area-inset-bottom, 0px)); }
+        .mobile-dock, .dock-menu, .swipe-hint { display: none; }
+        @media (max-width: 640px) {
+            /* arriba de todo se ve solo la barra superior; al bajar, ésta se va con la página y aparece la de abajo */
+            .navbar { position: relative; }
+            .cart-header { flex-wrap: wrap; gap: 12px; }
+            .help-section, .contact-section { padding-top: 20px; }
+            .cart-clear { margin-left: auto; }
+
+            .mobile-dock {
+                display: block; position: fixed; z-index: 180;
+                left: 12px; width: calc(100vw - 24px); height: 60px; bottom: var(--dock-b);
+                transform: translateY(160%); opacity: 0; pointer-events: none;
+                transition: width 0.55s cubic-bezier(0.34, 1.2, 0.64, 1), left 0.55s cubic-bezier(0.34, 1.2, 0.64, 1),
+                            height 0.55s cubic-bezier(0.34, 1.2, 0.64, 1), bottom 0.55s cubic-bezier(0.34, 1.2, 0.64, 1), transform 0.5s cubic-bezier(0.34, 1.3, 0.64, 1), opacity 0.35s ease;
+            }
+            body.dock-on .mobile-dock { transform: none; opacity: 1; pointer-events: auto; }
+            body.dock-min .mobile-dock { left: 12px; width: 60px; height: 60px; bottom: 32px; }
+            body.kb-open .mobile-dock, body.kb-open .dock-menu { transform: translateY(160%); opacity: 0; pointer-events: none; }
+
+            .dock-glass {
+                position: relative; width: 100%; height: 100%; border-radius: 30px; overflow: hidden; color: #fff;
+                background:
+                    linear-gradient(180deg, rgba(255,255,255,0.2) 0%, rgba(255,255,255,0.04) 45%, rgba(255,255,255,0) 100%),
+                    rgba(10, 10, 14, 0.66);
+                backdrop-filter: blur(22px) saturate(210%) brightness(1.1);
+                -webkit-backdrop-filter: blur(22px) saturate(210%) brightness(1.1);
+                border: 1px solid rgba(255,255,255,0.22);
+                box-shadow: inset 0 1px 0 rgba(255,255,255,0.4), inset 0 -1px 0 rgba(255,255,255,0.05), 0 14px 40px rgba(0,0,0,0.35);
+                transition: border-radius 0.55s ease;
+            }
+            body.dock-min .dock-glass { border-radius: 30px; }
+
+            .dock-nav {
+                position: absolute; left: 0; top: 0; height: 100%; width: calc(100vw - 24px);
+                display: flex; align-items: center; gap: 4px; padding: 6px;
+                transition: opacity 0.3s ease 0.05s, transform 0.5s cubic-bezier(0.34, 1.3, 0.64, 1);
+            }
+            body.dock-min .dock-nav { opacity: 0; transform: scale(0.8); pointer-events: none; transition-delay: 0s; }
+
+            .dock-item {
+                flex: 1; height: 100%; display: flex; align-items: center; justify-content: center;
+                border-radius: 24px; background: none; border: 1px solid transparent; color: rgba(255,255,255,0.7);
+                font-family: inherit; text-decoration: none; -webkit-tap-highlight-color: transparent;
+                transition: all 0.35s cubic-bezier(0.34, 1.45, 0.64, 1);
+            }
+            .dock-item:active { transform: scale(0.9); }
+            .dock-item.active {
+                color: #fff;
+                background: linear-gradient(180deg, rgba(255,255,255,0.26), rgba(255,255,255,0.08));
+                border-color: rgba(255,255,255,0.2);
+                box-shadow: inset 0 1px 0 rgba(255,255,255,0.35), 0 2px 8px rgba(0,0,0,0.2);
+            }
+            .dock-ico { position: relative; display: inline-flex; }
+            .dock-item svg { width: 24px; height: 24px; transition: fill 0.3s ease, transform 0.45s cubic-bezier(0.34, 1.6, 0.64, 1); }
+            /* ícono vacío → relleno cuando está activo */
+            .dock-item.active svg { fill: currentColor; transform: scale(1.1); }
+            .dock-wa .dock-ico svg, .dock-wa.active .dock-ico svg { fill: #25d366; }
+
+            .dock-logo { width: 38px; height: 38px; border-radius: 50%; object-fit: cover; border: 2px solid rgba(255,255,255,0.25); opacity: 0.8; transition: all 0.4s cubic-bezier(0.34, 1.5, 0.64, 1); }
+            .dock-item.active .dock-logo { opacity: 1; border-color: #fff; transform: scale(1.08); box-shadow: 0 0 0 3px rgba(255,255,255,0.16), 0 0 14px rgba(255,255,255,0.35); }
+
+            /* tres rayitas → X cuando el menú está abierto */
+            .dock-burger { position: relative; display: block; width: 22px; height: 16px; }
+            .dock-burger i { position: absolute; left: 0; width: 100%; height: 2.5px; border-radius: 2px; background: currentColor; transition: top 0.4s cubic-bezier(0.34, 1.5, 0.64, 1), transform 0.4s cubic-bezier(0.34, 1.5, 0.64, 1), opacity 0.2s; }
+            .dock-burger i:nth-child(1) { top: 0; }
+            .dock-burger i:nth-child(2) { top: 6.75px; }
+            .dock-burger i:nth-child(3) { top: 13.5px; }
+            .menu-open .dock-burger i:nth-child(1) { top: 6.75px; transform: rotate(45deg); }
+            .menu-open .dock-burger i:nth-child(2) { opacity: 0; transform: scaleX(0.2); }
+            .menu-open .dock-burger i:nth-child(3) { top: 6.75px; transform: rotate(-45deg); }
+
+            /* barra recogida: queda solo el logo */
+            .dock-fab {
+                position: absolute; inset: 0; display: flex; align-items: center; justify-content: center;
+                background: none; border: none; padding: 0; opacity: 0; pointer-events: none;
+                transform: scale(0.5) rotate(-25deg); -webkit-tap-highlight-color: transparent;
+                transition: opacity 0.25s ease, transform 0.5s cubic-bezier(0.34, 1.5, 0.64, 1);
+            }
+            .dock-fab img { width: 48px; height: 48px; border-radius: 50%; object-fit: cover; border: 2px solid rgba(255,255,255,0.45); }
+            body.dock-min .dock-fab { opacity: 1; pointer-events: auto; transform: none; transition-delay: 0.18s; }
+            .dock-fab:active { transform: scale(0.9) !important; }
+
+            /* menú que sube desde la barra (Inicio, Conócenos, Ayuda, Contacto) */
+            .dock-menu {
+                display: grid; grid-template-columns: 1fr 1fr; gap: 8px; padding: 10px;
+                position: fixed; z-index: 179; left: 12px; right: 12px; bottom: calc(var(--dock-b) + 70px);
+                border-radius: 26px; color: #fff;
+                background: linear-gradient(180deg, rgba(255,255,255,0.2) 0%, rgba(255,255,255,0.04) 45%, rgba(255,255,255,0) 100%), rgba(10, 10, 14, 0.7);
+                backdrop-filter: blur(22px) saturate(210%) brightness(1.1);
+                -webkit-backdrop-filter: blur(22px) saturate(210%) brightness(1.1);
+                border: 1px solid rgba(255,255,255,0.22);
+                box-shadow: inset 0 1px 0 rgba(255,255,255,0.4), 0 14px 40px rgba(0,0,0,0.35);
+                opacity: 0; pointer-events: none; transform: translateY(18px) scale(0.95); transform-origin: 20% 100%;
+                transition: opacity 0.25s ease, transform 0.45s cubic-bezier(0.34, 1.4, 0.64, 1);
+            }
+            .dock-menu.open { opacity: 1; pointer-events: auto; transform: none; }
+            body:not(.dock-on) .dock-menu, body.dock-min .dock-menu { opacity: 0; pointer-events: none; }
+            .dock-menu button {
+                display: flex; align-items: center; gap: 10px; padding: 14px; border-radius: 18px;
+                color: #fff; font-size: 14px; font-weight: 600; font-family: inherit;
+                background: linear-gradient(180deg, rgba(255,255,255,0.16), rgba(255,255,255,0.04));
+                border: 1px solid rgba(255,255,255,0.16);
+                box-shadow: inset 0 1px 0 rgba(255,255,255,0.28);
+                transition: all 0.3s cubic-bezier(0.34, 1.45, 0.64, 1);
+            }
+            .dock-menu button svg { width: 20px; height: 20px; flex-shrink: 0; }
+            .dock-menu button:active { transform: scale(0.94); }
+            .dock-menu button.active { background: #fff; color: #0a0a0c; border-color: transparent; }
+
+            /* WhatsApp flotante: aparece cuando la barra NO está desplegada */
+            .wa-float { transition: transform 0.45s cubic-bezier(0.34, 1.5, 0.64, 1), opacity 0.3s ease; }
+            body.dock-on:not(.dock-min) .wa-float { opacity: 0; transform: scale(0.4); pointer-events: none; }
+
+            /* flechita de subir: el logo recogido queda justo debajo, centrado con ella */
+            .scroll-top-btn { bottom: calc(var(--dock-b) + 72px); transition: bottom 0.55s cubic-bezier(0.34, 1.3, 0.64, 1), opacity 0.3s, transform 0.3s cubic-bezier(0.34, 1.5, 0.64, 1); }
+            body.dock-min .scroll-top-btn { bottom: 102px; }
+            .toast { bottom: 96px !important; }
+            body.dock-min .toast { bottom: 164px !important; }
+            .footer { padding-bottom: 90px; }
+
+            /* transición lateral entre vistas */
+            .page-enter.slide-r { animation: slideInR 0.5s cubic-bezier(0.22, 1, 0.36, 1); }
+            .page-enter.slide-l { animation: slideInL 0.5s cubic-bezier(0.22, 1, 0.36, 1); }
+
+            /* carrito y cantidades: más cómodos para el pulgar */
+            .qty-btn { width: 42px; height: 42px; }
+            .qty-btn svg { width: 16px; height: 16px; }
+            .qty-val { width: 28px; font-size: 14px; }
+            .cart-remove { width: 44px; height: 44px; }
+            .cart-remove svg { width: 18px; height: 18px; }
+            .cart-item-total { width: auto; min-width: 64px; }
+            .cart-item-left img { width: 64px; height: 64px; }
+            .detail-qty-btn { width: 44px; height: 44px; }
+
+            /* deslizar desde el borde para volver */
+            .swipe-hint {
+                display: flex; position: fixed; left: 0; top: 50%; z-index: 190; width: 44px; height: 44px; border-radius: 50%;
+                align-items: center; justify-content: center; color: #fff; pointer-events: none; opacity: 0;
+                transform: translate(-48px, -50%);
+                background: linear-gradient(180deg, rgba(255,255,255,0.22), rgba(255,255,255,0.04)), rgba(10,10,14,0.6);
+                backdrop-filter: blur(14px); -webkit-backdrop-filter: blur(14px);
+                border: 1px solid rgba(255,255,255,0.22);
+                box-shadow: inset 0 1px 0 rgba(255,255,255,0.4), 0 6px 20px rgba(0,0,0,0.3);
+                transition: transform 0.3s cubic-bezier(0.34, 1.4, 0.64, 1), opacity 0.25s ease;
+            }
+            .swipe-hint.dragging { transition: none; }
+            .swipe-hint svg { width: 20px; height: 20px; }
+        }
+        @media (prefers-reduced-motion: reduce) {
+            .mobile-dock, .dock-glass, .dock-nav, .dock-item, .dock-fab, .dock-menu, .dock-burger i, .swipe-hint, .cart-clear { transition-duration: 0.01s !important; }
+            .page-enter.slide-r, .page-enter.slide-l { animation: none; }
+        }
 </style>
 </head>
 <body>
@@ -2040,6 +2268,26 @@
 <!-- TOAST -->
 </div><!-- end clip wrapper -->
 <div class="toast" id="toast"></div>
+
+<!-- BARRA INFERIOR (solo celular) -->
+<div class="mobile-dock" id="mobileDock">
+    <div class="dock-glass">
+        <nav class="dock-nav" aria-label="Navegación principal">
+            <button class="dock-item" data-dock="home" onclick="navigate('home',{resetFilters:true})" aria-label="Inicio"><img class="dock-logo" src="importodocyg-logo.jpg" alt=""></button>
+            <button class="dock-item" id="dockBurgerBtn" data-dock="menu" onclick="toggleDockMenu()" aria-label="Menú"><span class="dock-burger"><i></i><i></i><i></i></span></button>
+            <button class="dock-item" id="dockCart" data-dock="cart" onclick="navigate('cart')" aria-label="Carrito"><span class="dock-ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="9" cy="21" r="1"/><circle cx="20" cy="21" r="1"/><path d="M1 1h4l2.68 13.39a2 2 0 0 0 2 1.61h9.72a2 2 0 0 0 2-1.61L23 6H6"/></svg><span class="mobile-cart-badge" id="dockCartBadge" style="display:none">0</span></span></button>
+            <a class="dock-item dock-wa" id="dockWa" href="https://wa.me/5491130646881" target="_blank" rel="noopener noreferrer" aria-label="WhatsApp"><span class="dock-ico" id="dockWaIco"></span></a>
+        </nav>
+        <button class="dock-fab" id="dockFab" onclick="dockExpand()" aria-label="Mostrar barra"><img src="importodocyg-logo.jpg" alt=""></button>
+    </div>
+</div>
+<div class="dock-menu" id="dockMenu">
+    <button data-go="home" onclick="dockGo('home')"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 9l9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/><polyline points="9 22 9 12 15 12 15 22"/></svg>Inicio</button>
+    <button data-go="about" onclick="dockGo('about')"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M2 3h6a4 4 0 0 1 4 4v14a3 3 0 0 0-3-3H2z"/><path d="M22 3h-6a4 4 0 0 0-4 4v14a3 3 0 0 1 3-3h7z"/></svg>Conócenos</button>
+    <button data-go="help" onclick="dockGo('help')"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 18v-6a9 9 0 0 1 18 0v6"/><path d="M3 19a2 2 0 0 0 2 2h1a2 2 0 0 0 2-2v-3a2 2 0 0 0-2-2H3z"/><path d="M21 19a2 2 0 0 1-2 2h-1a2 2 0 0 1-2-2v-3a2 2 0 0 1 2-2h3z"/><path d="M21 19v1a3 3 0 0 1-3 3h-4"/></svg>Ayuda</button>
+    <button data-go="contact" onclick="dockGo('contact')"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polygon points="1 6 1 22 8 18 16 22 23 18 23 2 16 6 8 2 1 6"/><line x1="8" y1="2" x2="8" y2="18"/><line x1="16" y1="6" x2="16" y2="22"/></svg>Contacto</button>
+</div>
+<div class="swipe-hint" id="swipeHint"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><polyline points="15 18 9 12 15 6"/></svg></div>
 
 <script>
 
@@ -2594,6 +2842,8 @@ let selectedProductId = null;
 let activeImgIndex = 0;
 let relatedOffset = 0;
 let stockTab = 'disponible'; // 'disponible' | 'pedido'
+var _slideDir = 0;           // dirección de la transición lateral (1 = entra por la derecha, -1 = por la izquierda)
+var _dockOn = false, _dockMin = false, _dockLastY = 0, _dockAcc = 0, _dockTick = 0; // estado de la barra inferior
 
 // ===== ICONS (SVG strings) =====
 const icons = {
@@ -2680,6 +2930,12 @@ function updateCartBadge() {
     const count = cartCount();
     const nb = document.getElementById('navCartBadge');
     const mb = document.getElementById('mobileCartBadge');
+    const db = document.getElementById('dockCartBadge');
+    if (db) {
+        db.textContent = count;
+        db.style.display = count > 0 ? 'flex' : 'none';
+        if (count > 0) { db.classList.remove('badge-bounce'); void db.offsetWidth; db.classList.add('badge-bounce'); }
+    }
     if (nb) {
         nb.textContent = count;
         nb.style.display = count > 0 ? 'inline-flex' : 'none';
@@ -2729,6 +2985,7 @@ var navHistory = [];
 function navigateBack() {
     if (navHistory.length === 0) return;
     var prev = navHistory.pop();
+    _slideDir = -1;
     if (prev.section === 'detail' && prev.productId) {
         selectedProductId = prev.productId;
         activeImgIndex = 0; relatedOffset = 0;
@@ -2758,6 +3015,7 @@ function navigate(section, opts) {
         scrollY: window.scrollY, searchQuery: searchQuery,
         selectedCategory: selectedCategory, sortOrder: sortOrder });
     if (navHistory.length > 30) navHistory.shift();
+    _slideDir = slideDirFor(currentSection, section);
     currentSection = section;
     _pageEnter = true;
     selectedProductId = null;
@@ -2895,16 +3153,20 @@ function renderSection() {
     const mainEl = document.getElementById('mainContent');
     const entering = _pageEnter;
     _pageEnter = false;
+    const slide = _slideDir;
+    _slideDir = 0;
     if (mainEl) mainEl.classList.toggle('is-entering', entering);
     _renderSectionInner();
     if (entering && mainEl) {
-        mainEl.classList.remove('page-enter');
+        mainEl.classList.remove('page-enter', 'slide-r', 'slide-l');
         void mainEl.offsetWidth;
         mainEl.classList.add('page-enter');
+        if (slide) mainEl.classList.add(slide > 0 ? 'slide-r' : 'slide-l');
     }
     document.querySelectorAll('.product-img-wrap img').forEach(function(img) {
         if (img.complete && img.naturalWidth > 0) imgReady(img);
     });
+    updateDock();
 }
 
 function imgReady(img, failed) {
@@ -3453,7 +3715,7 @@ function renderCart() {
     <div class="cart-section fade-in">
         <div class="cart-header">
             <h2>${icons.bag} Tu Carrito <span class="cart-count-pill">${count} ${count === 1 ? 'producto' : 'productos'}</span></h2>
-            <button class="cart-clear" onclick="clearCart()">Vaciar carrito</button>
+            <button class="cart-clear" onclick="clearCart()">${icons.trash} Vaciar carrito</button>
         </div>
         <div class="cart-items">${itemsHTML}</div>
         <div class="cart-footer">
@@ -3612,7 +3874,7 @@ function detailQtyChange(delta) {
     const el = document.getElementById('detailQty');
     if (el) el.textContent = detailQty;
 }
-function addToCartDetail(productId) {
+function addToCartDetail(productId, srcBtn) {
     const product = products.find(p => p.id === productId);
     if (!product) return;
     const existing = cart.find(i => i.product.id === productId);
@@ -3621,7 +3883,7 @@ function addToCartDetail(productId) {
     updateCartBadge();
     hapticFeedback('medium');
     showToast((detailQty > 1 ? detailQty + 'x ' : '') + product.name + ' añadido al carrito');
-    const btn = document.getElementById('detailAddBtn');
+    const btn = srcBtn || document.getElementById('detailAddBtn');
     if (btn) { flyToCart(btn); flashAdded(btn); }
     detailQty = 1;
     const el = document.getElementById('detailQty');
@@ -3656,7 +3918,7 @@ function addToCartCard(productId, btnEl) {
     flashAdded(btnEl);
 }
 function flyToCart(srcEl) {
-    const target = document.querySelector('.mobile-cart-btn') || document.querySelector('.nav-cart-btn');
+    const target = cartFlyTarget();
     if (!target || !srcEl) return;
     const s = srcEl.getBoundingClientRect();
     const t = target.getBoundingClientRect();
@@ -3703,6 +3965,7 @@ function viewProduct(id) {
     activeImgIndex = 0;
     relatedOffset = 0;
     detailQty = 1;
+    _slideDir = 1;
     currentSection = 'detail';
     _pageEnter = true;
     document.getElementById('heroSection').style.display = 'none';
@@ -4022,7 +4285,7 @@ function cartIconWiggle() {
     var c = cartCount();
     if (c === _lastBadgeCount) return;
     _lastBadgeCount = c;
-    document.querySelectorAll('.nav-cart-btn svg, .mobile-cart-btn svg').forEach(function(sv) {
+    document.querySelectorAll('.nav-cart-btn svg, .mobile-cart-btn svg, #dockCart svg').forEach(function(sv) {
         sv.classList.remove('cart-wiggle');
         void sv.getBoundingClientRect();
         sv.classList.add('cart-wiggle');
@@ -4195,6 +4458,157 @@ document.addEventListener('mousemove', function(e) {
     _zClamp(); _zApply(false);
 });
 document.addEventListener('mouseup', function() { _zt.mouse = false; });
+
+// ===== BARRA INFERIOR + EXTRAS DE CELULAR =====
+var DOCK_WA = (document.querySelector('.wa-float svg') || { outerHTML: '' }).outerHTML;
+(function() { var w = document.getElementById('dockWaIco'); if (w) w.innerHTML = DOCK_WA; })();
+
+// Orden de las vistas → decide si la transición entra por la derecha o la izquierda
+function slideDirFor(a, b) {
+    var ord = { home: 0, about: 1, help: 2, contact: 3, cart: 4, detail: 5 };
+    var x = ord[a] || 0, y = ord[b] || 0;
+    return x === y ? 0 : (y > x ? 1 : -1);
+}
+
+// A dónde "vuela" el puntito al añadir un producto
+function cartFlyTarget() {
+    if (window.innerWidth <= 640) {
+        var b = document.body;
+        if (b.classList.contains('dock-on')) return document.getElementById(b.classList.contains('dock-min') ? 'dockFab' : 'dockCart');
+        return document.querySelector('.mobile-cart-btn');
+    }
+    return document.querySelector('.nav-cart-btn');
+}
+
+function setDockState(on, min) {
+    min = on && min;
+    if (on === _dockOn && min === _dockMin) return;
+    _dockOn = on; _dockMin = min;
+    document.body.classList.toggle('dock-on', on);
+    document.body.classList.toggle('dock-min', min);
+    if (!on || min) closeDockMenu();
+}
+function dockExpand() { _dockAcc = 0; setDockState(true, false); }
+
+// Arriba de todo: solo la barra superior. Al pasar su alto: aparece la inferior.
+// Bajando se recoge en el logo; subiendo se vuelve a desplegar.
+function dockScroll() {
+    _dockTick = 0;
+    if (window.innerWidth > 640) { setDockState(false, false); return; }
+    var nav = document.querySelector('.navbar');
+    var h = nav ? nav.offsetHeight : 90;
+    var y = Math.max(0, window.scrollY);
+    var delta = y - _dockLastY;
+    _dockLastY = y;
+    if (y <= h) { _dockAcc = 0; setDockState(false, false); return; }
+    if (!_dockOn) { _dockAcc = 0; setDockState(true, false); return; }
+    if (delta > 0) _dockAcc = _dockAcc > 0 ? _dockAcc + delta : delta;
+    else if (delta < 0) _dockAcc = _dockAcc < 0 ? _dockAcc + delta : delta;
+    var atBottom = (window.innerHeight + y) >= document.documentElement.scrollHeight - 6;
+    if (_dockAcc > 80 && !atBottom) setDockState(true, true);
+    else if (_dockAcc < -24 || atBottom) setDockState(true, false);
+}
+window.addEventListener('scroll', function() { if (!_dockTick) _dockTick = requestAnimationFrame(dockScroll); }, { passive: true });
+window.addEventListener('resize', dockScroll);
+
+function toggleDockMenu() {
+    var m = document.getElementById('dockMenu');
+    if (!m) return;
+    var open = !m.classList.contains('open');
+    m.classList.toggle('open', open);
+    var b = document.getElementById('dockBurgerBtn');
+    if (b) b.classList.toggle('menu-open', open);
+    dockSyncActive();
+}
+function closeDockMenu() {
+    var m = document.getElementById('dockMenu');
+    if (m && m.classList.contains('open')) {
+        m.classList.remove('open');
+        var b = document.getElementById('dockBurgerBtn');
+        if (b) b.classList.remove('menu-open');
+        dockSyncActive();
+    }
+}
+function dockGo(section) {
+    closeDockMenu();
+    navigate(section, section === 'home' ? { resetFilters: true } : undefined);
+}
+document.addEventListener('click', function(e) {
+    var m = document.getElementById('dockMenu');
+    if (!m || !m.classList.contains('open')) return;
+    if (e.target.closest('#dockMenu') || e.target.closest('#dockBurgerBtn')) return;
+    closeDockMenu();
+});
+
+function dockSyncActive() {
+    var s = currentSection;
+    var m = document.getElementById('dockMenu');
+    var open = !!(m && m.classList.contains('open'));
+    var map = { home: s === 'home' || s === 'detail', menu: s === 'about' || s === 'help' || s === 'contact' || open, cart: s === 'cart' };
+    document.querySelectorAll('.dock-item[data-dock]').forEach(function(el) {
+        el.classList.toggle('active', !!map[el.getAttribute('data-dock')]);
+    });
+    document.querySelectorAll('#dockMenu button[data-go]').forEach(function(el) {
+        el.classList.toggle('active', el.getAttribute('data-go') === s);
+    });
+}
+
+// Se llama después de cada render
+function updateDock() {
+    dockSyncActive();
+    // WhatsApp de la barra: dentro de un producto abre el chat con ese producto ya escrito
+    var wa = document.getElementById('dockWa');
+    if (wa) {
+        var p = currentSection === 'detail' ? products.find(function(x) { return x.id === selectedProductId; }) : null;
+        var txt = 'Hola! Quería hacer una consulta.';
+        if (p) txt = 'Hola, queria consultarte por esto: ' + p.name + ' - $' + p.price.toLocaleString() + ' ' + window.location.href.split('#')[0] + '#producto-' + p.id;
+        wa.href = 'https://wa.me/5491130646881?text=' + encodeURIComponent(txt);
+    }
+    closeDockMenu();
+    dockScroll();
+}
+
+// Teclado abierto (buscador, selector) → la barra se esconde para no taparlo
+document.addEventListener('focusin', function(e) {
+    if (window.innerWidth <= 640 && e.target && /^(INPUT|SELECT|TEXTAREA)$/.test(e.target.tagName)) document.body.classList.add('kb-open');
+});
+document.addEventListener('focusout', function() {
+    setTimeout(function() {
+        var a = document.activeElement;
+        if (!a || !/^(INPUT|SELECT|TEXTAREA)$/.test(a.tagName)) document.body.classList.remove('kb-open');
+    }, 120);
+});
+
+// Deslizar desde el borde izquierdo para volver
+var _edge = null;
+document.addEventListener('touchstart', function(e) {
+    if (currentSection === 'home' || e.touches.length !== 1 || _zOpen()) { _edge = null; return; }
+    var t = e.touches[0];
+    _edge = (t.clientX <= 28) ? { x: t.clientX, y: t.clientY, dx: 0, active: false } : null;
+}, { passive: true });
+document.addEventListener('touchmove', function(e) {
+    if (!_edge) return;
+    var t = e.touches[0], dx = t.clientX - _edge.x, dy = t.clientY - _edge.y;
+    if (!_edge.active) {
+        if (Math.abs(dy) > Math.abs(dx) && Math.abs(dy) > 12) { _edge = null; return; }
+        if (dx > 10) _edge.active = true; else return;
+    }
+    _edge.dx = dx;
+    var h = document.getElementById('swipeHint');
+    if (h) {
+        h.classList.add('dragging');
+        h.style.opacity = Math.min(dx / 80, 1);
+        h.style.transform = 'translate(' + (Math.min(dx, 90) - 48) + 'px,-50%)';
+    }
+}, { passive: true });
+document.addEventListener('touchend', function() {
+    if (!_edge) return;
+    var ok = _edge.active && _edge.dx > 80;
+    var h = document.getElementById('swipeHint');
+    if (h) { h.classList.remove('dragging'); h.style.opacity = ''; h.style.transform = ''; }
+    _edge = null;
+    if (ok) { if (navHistory.length) navigateBack(); else navigate('home', { resetFilters: true }); }
+}, { passive: true });
 
 // ===== INIT =====
 updateCartBadge();
