@@ -1,0 +1,239 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex,nofollow">
+<title>Panel | Importodo CyG</title>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600&family=Space+Grotesk:wght@600;700&display=swap" rel="stylesheet">
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+[hidden]{display:none!important}
+body{font:15px/1.4 Inter,sans-serif;background:#f5f5f7;color:#1d1d1f}
+h1,h2{font-family:'Space Grotesk',sans-serif;font-size:19px}
+header{position:sticky;top:0;z-index:2;background:#0a0a0c;color:#fff;padding:12px}
+.wrap{max-width:720px;margin:auto}
+.row{display:flex;gap:8px;align-items:center}
+.grow{flex:1;min-width:0}
+input,select,textarea{font:inherit;font-size:16px;width:100%;padding:10px 12px;border:1px solid #ddd;border-radius:12px;background:#fff;color:#1d1d1f}
+button{font:600 14px Inter,sans-serif;padding:10px 14px;border-radius:999px;border:0;background:#0a0a0c;color:#fff;cursor:pointer}
+button.sec{background:#e7e7ea;color:#1d1d1f}
+header button{background:#2a2a2e}
+button.red{background:#ff3b30}
+button:disabled{opacity:.4}
+.filtros{margin-top:8px}
+#lista{padding:12px 12px 90px}
+.item{background:#fff;border-radius:16px;padding:10px;margin-bottom:8px}
+.item img{width:58px;height:58px;object-fit:contain;border-radius:10px;cursor:pointer}
+.info{cursor:pointer}
+.info b{display:block;font-size:14px}
+.info small{color:#737373}
+.cero{color:#c81e14!important}
+.qty button{width:40px;height:40px;padding:0;font-size:20px}
+.qty span{min-width:28px;text-align:center;font-weight:600}
+#nuevo{position:fixed;right:16px;bottom:16px;box-shadow:0 6px 18px #0005}
+#login{max-width:340px;margin:18vh auto;padding:16px;display:grid;gap:10px}
+dialog{border:0;border-radius:20px;padding:16px;width:min(520px,94vw);max-height:92vh;margin:auto}
+dialog::backdrop{background:#000a}
+label{display:block;font-size:13px;font-weight:600;margin-top:10px}
+label.check{display:flex;gap:8px;align-items:center}
+label.check input{width:20px;height:20px}
+#aviso{position:fixed;left:12px;right:12px;bottom:74px;margin:auto;max-width:420px;background:#0a0a0c;color:#fff;padding:12px;border-radius:14px;text-align:center;z-index:9}
+</style>
+</head>
+<body>
+<form id="login" hidden>
+  <h1>Panel de Importodo CyG</h1>
+  <input name="email" type="email" placeholder="Email" autocomplete="username" required>
+  <input name="clave" type="password" placeholder="Contraseña" autocomplete="current-password" required>
+  <button>Entrar</button>
+</form>
+
+<div id="app" hidden>
+  <header><div class="wrap">
+    <div class="row"><h1 class="grow" id="total">Inventario</h1><button id="copia">Exportar</button><button id="salir">Salir</button></div>
+    <div class="row filtros">
+      <input id="buscar" type="search" placeholder="Buscar producto">
+      <select id="filtro"><option value="">Todos</option><option value="si">Disponibles</option><option value="no">Por Pedido</option><option value="of">En oferta</option></select>
+    </div>
+  </div></header>
+  <main class="wrap" id="lista"></main>
+  <button id="nuevo">+ Nuevo producto</button>
+</div>
+
+<dialog id="ficha">
+<form id="form">
+  <h2 id="titulo"></h2>
+  <label>Nombre<input name="nombre" required></label>
+  <div class="row">
+    <label class="grow">Precio<input name="precio" type="number" min="0" step="1" inputmode="numeric" required></label>
+    <label class="grow">Costo (privado)<input name="costo" type="number" min="0" step="1" inputmode="numeric"></label>
+    <label class="grow">Cantidad<input name="cantidad" type="number" min="0" step="1" inputmode="numeric" required></label>
+  </div>
+  <label class="check"><input name="oferta" type="checkbox">En oferta</label>
+  <label>Categorías (separadas por coma)<input name="categorias"></label>
+  <label>Descripción<textarea name="specs" rows="3"></textarea></label>
+  <label>Foto principal (link)<input name="img"></label>
+  <label>Subir foto principal<input name="foto" type="file" accept="image/*"></label>
+  <label>Otras fotos (un link por línea)<textarea name="imagenes" rows="3"></textarea></label>
+  <label>Subir más fotos<input name="fotos" type="file" accept="image/*" multiple></label>
+  <label>Video (link)<input name="video"></label>
+  <div class="row" style="margin-top:16px">
+    <button type="button" class="red" id="borrar">Borrar</button><span class="grow"></span>
+    <button type="button" class="sec" id="cerrar">Cancelar</button><button id="guardar">Guardar</button>
+  </div>
+</form>
+</dialog>
+<div id="aviso" role="status" hidden></div>
+
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.120.0/dist/umd/supabase.js"></script>
+<script>
+const db = supabase.createClient('https://iqcwrqtysmcckbehgdpl.supabase.co', 'sb_publishable_Vy54AYqXozRe-xfy4Hln3Q_YaAz6gKZ');
+const $ = id => document.getElementById(id);
+const esc = s => String(s ?? '').replace(/[&<>"']/g, c => '&#' + c.charCodeAt(0) + ';');
+// las rutas relativas (ej. el logo) son de la carpeta de la web
+const src = u => /^(https?:|data:)/.test(u) ? u : '../' + u;
+const plano = s => s.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '');
+let productos = [], costos = {}, actual = null, reloj;
+
+function aviso(texto) {
+  const a = $('aviso');
+  // dentro de la ficha abierta, para que no quede tapado
+  ($('ficha').open ? $('ficha') : document.body).appendChild(a);
+  a.textContent = texto; a.hidden = false;
+  clearTimeout(reloj); reloj = setTimeout(() => a.hidden = true, 3500);
+}
+function ok({ data, error }) { if (error) throw error; return data; }
+
+async function iniciar() {
+  const { data: { session } } = await db.auth.getSession();
+  if (session) {
+    const { data, error } = await db.from('admins').select('user_id');
+    if (error) aviso('No se pudo conectar: ' + error.message);
+    else if (!data.length) { await db.auth.signOut(); aviso('Ese usuario no tiene permiso de administrador.'); }
+    else { $('login').hidden = true; $('app').hidden = false; return cargar(); }
+  }
+  $('login').hidden = false; $('app').hidden = true;
+}
+
+async function cargar() {
+  try {
+    productos = ok(await db.from('productos').select('*').order('nombre'));
+    costos = Object.fromEntries(ok(await db.from('costos').select('*')).map(c => [c.producto_id, c.costo]));
+    pintar();
+  } catch (e) { aviso('No se pudo cargar: ' + e.message); }
+}
+
+function pintar() {
+  const q = plano($('buscar').value), f = $('filtro').value;
+  const ver = productos.filter(p => plano(p.nombre).includes(q) &&
+    (!f || (f === 'si' && p.cantidad > 0) || (f === 'no' && !p.cantidad) || (f === 'of' && p.oferta)));
+  $('total').textContent = ver.length + ' productos';
+  $('lista').innerHTML = ver.map(p => `<div class="item row" data-id="${p.id}">
+    <img src="${esc(src(p.img))}" alt="" loading="lazy">
+    <div class="info grow"><b>${esc(p.nombre)}</b>
+      <small class="${p.cantidad ? '' : 'cero'}">$${p.precio.toLocaleString('es-AR')}${p.oferta ? ', en oferta' : ''}${p.cantidad ? '' : ', por pedido'}</small></div>
+    <div class="qty row"><button class="sec" data-d="-1" aria-label="Restar uno" ${p.cantidad ? '' : 'disabled'}>−</button><span>${p.cantidad}</span><button data-d="1" aria-label="Sumar uno">+</button></div>
+  </div>`).join('') || '<p>No hay productos con ese filtro.</p>';
+}
+
+$('lista').onclick = async e => {
+  const fila = e.target.closest('.item'); if (!fila) return;
+  const p = productos.find(x => x.id == fila.dataset.id);
+  const boton = e.target.closest('button');
+  if (!boton) return abrir(p);
+  boton.disabled = true;
+  // solo guarda si el otro teléfono no cambió la cantidad mientras tanto
+  const { data, error } = await db.from('productos').update({ cantidad: p.cantidad + Number(boton.dataset.d) })
+    .eq('id', p.id).eq('cantidad', p.cantidad).select();
+  if (error || !data.length) { aviso(error ? error.message : 'La cantidad cambió en otro teléfono. Ya la actualicé, probá de nuevo.'); return cargar(); }
+  p.cantidad = data[0].cantidad; pintar();
+};
+
+function abrir(p) {
+  actual = p;
+  const f = $('form'); f.reset();
+  $('titulo').textContent = p ? 'Editar producto' : 'Nuevo producto';
+  $('borrar').hidden = !p;
+  if (p) {
+    for (const k of ['nombre', 'precio', 'cantidad', 'specs', 'img', 'video']) f.elements[k].value = p[k] ?? '';
+    f.oferta.checked = p.oferta;
+    f.categorias.value = p.categorias.join(', ');
+    f.imagenes.value = p.imagenes.join('\n');
+    f.costo.value = costos[p.id] ?? '';
+  }
+  $('ficha').showModal();
+}
+
+// achica la foto antes de subirla (máx. 1200 px, JPG)
+async function subir(archivo) {
+  const foto = await createImageBitmap(archivo);
+  const k = Math.min(1, 1200 / Math.max(foto.width, foto.height));
+  const c = document.createElement('canvas');
+  c.width = Math.round(foto.width * k); c.height = Math.round(foto.height * k);
+  const g = c.getContext('2d');
+  g.fillStyle = '#fff'; g.fillRect(0, 0, c.width, c.height);
+  g.drawImage(foto, 0, 0, c.width, c.height);
+  const blob = await new Promise(r => c.toBlob(r, 'image/jpeg', .82));
+  const nombre = crypto.randomUUID() + '.jpg';
+  ok(await db.storage.from('productos').upload(nombre, blob, { contentType: 'image/jpeg' }));
+  return db.storage.from('productos').getPublicUrl(nombre).data.publicUrl;
+}
+
+$('form').onsubmit = async e => {
+  e.preventDefault();
+  const f = e.target;
+  $('guardar').disabled = true;
+  try {
+    const d = {
+      nombre: f.nombre.value.trim(), precio: Number(f.precio.value), oferta: f.oferta.checked,
+      specs: f.specs.value, img: f.img.value.trim(), video: f.video.value.trim() || null,
+      categorias: f.categorias.value.split(',').map(s => s.trim()).filter(Boolean),
+      imagenes: f.imagenes.value.split('\n').map(s => s.trim()).filter(Boolean)
+    };
+    // no pisa la cantidad si no la tocaste en la ficha
+    if (!actual || Number(f.cantidad.value) !== actual.cantidad) d.cantidad = Number(f.cantidad.value);
+    if (f.foto.files[0]) d.img = await subir(f.foto.files[0]);
+    for (const a of f.fotos.files) d.imagenes.push(await subir(a));
+    const tabla = db.from('productos');
+    const guardado = ok(await (actual ? tabla.update(d).eq('id', actual.id) : tabla.insert(d)).select().single());
+    actual = guardado; // si falla el costo, reintentar no duplica el producto
+    ok(await (f.costo.value === ''
+      ? db.from('costos').delete().eq('producto_id', guardado.id)
+      : db.from('costos').upsert({ producto_id: guardado.id, costo: Number(f.costo.value) })));
+    $('ficha').close(); aviso('Guardado'); await cargar();
+  } catch (err) { aviso('No se pudo guardar: ' + err.message); }
+  $('guardar').disabled = false;
+};
+
+$('borrar').onclick = async () => {
+  if (!confirm('¿Borrar "' + actual.nombre + '"? No se puede deshacer.')) return;
+  const { error } = await db.from('productos').delete().eq('id', actual.id);
+  if (error) return aviso('No se pudo borrar: ' + error.message);
+  $('ficha').close(); aviso('Borrado'); cargar();
+};
+
+$('copia').onclick = async () => {
+  await cargar();
+  const a = document.createElement('a');
+  a.href = URL.createObjectURL(new Blob([JSON.stringify({ productos, costos }, null, 2)], { type: 'application/json' }));
+  a.download = 'respaldo-importodo-' + new Date().toISOString().slice(0, 10) + '.json';
+  a.click();
+};
+
+$('login').onsubmit = async e => {
+  e.preventDefault();
+  const { error } = await db.auth.signInWithPassword({ email: e.target.email.value, password: e.target.clave.value });
+  if (error) return aviso('No se pudo entrar. Revisá el email y la contraseña.');
+  iniciar();
+};
+$('salir').onclick = async () => { await db.auth.signOut(); iniciar(); };
+$('cerrar').onclick = () => $('ficha').close();
+$('nuevo').onclick = () => abrir(null);
+$('buscar').oninput = $('filtro').onchange = pintar;
+// al volver al panel, trae los cambios del otro teléfono
+document.addEventListener('visibilitychange', () => { if (!document.hidden && !$('app').hidden) cargar(); });
+iniciar();
+</script>
+</body>
+</html>
