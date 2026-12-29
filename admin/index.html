@@ -4,6 +4,9 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="robots" content="noindex,nofollow">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="icono-192.png">
+<meta name="theme-color" content="#0a0a0c">
 <title>Panel | Importodo CyG</title>
 <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600&family=Space+Grotesk:wght@600;700&display=swap" rel="stylesheet">
 <style>
@@ -51,7 +54,8 @@ header button{background:linear-gradient(180deg,#ffffff2e,#ffffff0f)}
 button.red{background:#ff3b30}
 #lista{display:grid;grid-template-columns:repeat(2,1fr);gap:12px;align-content:start}
 @media(min-width:600px){#lista{grid-template-columns:repeat(3,1fr)}}
-.item{position:relative;overflow:hidden;display:flex;flex-direction:column;align-items:center;gap:6px;text-align:center;padding:12px;border-radius:20px;cursor:pointer;background:linear-gradient(160deg,#fff,#ffffff8c);border:1px solid #fff;box-shadow:inset 0 1px 0 #fff,0 0 0 1px #0000000d,0 6px 20px #00000012;transition:transform .4s cubic-bezier(.34,1.4,.64,1),box-shadow .3s;animation:entra .4s ease backwards}
+.item{position:relative;overflow:hidden;display:flex;flex-direction:column;align-items:center;gap:6px;text-align:center;padding:12px;border-radius:20px;cursor:pointer;background:linear-gradient(160deg,#fff,#ffffff8c);border:1px solid #fff;box-shadow:inset 0 1px 0 #fff,0 0 0 1px #0000000d,0 6px 20px #00000012;transition:transform .4s cubic-bezier(.34,1.4,.64,1),box-shadow .3s}
+.anim .item{animation:entra .4s ease backwards}
 .item::before{content:'';position:absolute;top:-50%;left:-45%;width:70%;height:55%;background:linear-gradient(135deg,#ffffffbf,#fff0 60%);transform:rotate(25deg);pointer-events:none;transition:.6s}
 @media(hover:hover){.item:hover{transform:translateY(-6px);box-shadow:0 16px 36px #00000024}.item:hover::before{top:-30%;left:-20%}}
 .item img{width:100%;height:130px;object-fit:contain;border-radius:12px;background:#fff}
@@ -72,6 +76,15 @@ dialog[open]{animation:entra .4s cubic-bezier(.34,1.4,.64,1)}
 #login button{background:#fff;color:#000;padding:13px}
 @keyframes entra{from{opacity:0;transform:translateY(18px)}}
 @media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+.item .vendi{width:100%}
+.cifras{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin:12px 0;text-align:center}
+.cifras div,.fila{background:#fff;border-radius:14px;padding:10px}
+.cifras b{display:block;font-size:17px}
+h3{font-size:14px;margin:18px 0 8px}
+.fila{margin-bottom:6px;font-size:13px}
+.barra{height:6px;border-radius:9px;background:#0a0a0c;margin-top:6px}
+svg{width:100%;background:#fff;border-radius:14px}
+@media(min-width:900px){.wrap{max-width:1100px}#lista{grid-template-columns:repeat(4,1fr);gap:24px}.item img{height:176px}}
 </style>
 </head>
 <body>
@@ -85,10 +98,10 @@ dialog[open]{animation:entra .4s cubic-bezier(.34,1.4,.64,1)}
 
 <div id="app" hidden>
   <header><div class="wrap">
-    <div class="row"><img src="../importodocyg-logo.jpg" alt=""><h1 class="grow" id="total">Inventario</h1><button id="copia">Exportar</button><button id="salir">Salir</button></div>
+    <div class="row"><img src="../importodocyg-logo.jpg" alt=""><h1 class="grow" id="total">Inventario</h1><button id="copia">Exportar</button><button id="verStats">Estadísticas</button></div>
     <div class="row filtros">
       <input id="buscar" type="search" placeholder="Buscar producto">
-      <select id="filtro"><option value="">Todos</option><option value="si">Disponibles</option><option value="no">Por Pedido</option><option value="of">En oferta</option></select>
+      <select id="filtro"><option value="">Todos</option><option value="si">Disponibles</option><option value="no">Por Pedido</option><option value="of">En oferta</option><option value="bajo">Stock bajo (1 o 2)</option></select>
     </div>
   </div></header>
   <main class="wrap" id="lista"></main>
@@ -120,6 +133,11 @@ dialog[open]{animation:entra .4s cubic-bezier(.34,1.4,.64,1)}
   </div>
 </form>
 </dialog>
+<dialog id="stats">
+  <div class="row"><h2 class="grow">Estadísticas (30 días)</h2><button class="sec" id="cerrarStats">Cerrar</button></div>
+  <div id="datos"></div>
+  <button class="sec" id="salir" style="margin-top:18px">Cerrar sesión</button>
+</dialog>
 <div id="aviso" role="status" hidden></div>
 
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.120.0/dist/umd/supabase.js"></script>
@@ -135,7 +153,7 @@ let productos = [], costos = {}, actual = null, reloj;
 function aviso(texto) {
   const a = $('aviso');
   // dentro de la ficha abierta, para que no quede tapado
-  ($('ficha').open ? $('ficha') : document.body).appendChild(a);
+  (document.querySelector('dialog[open]') || document.body).appendChild(a);
   a.textContent = texto; a.hidden = false;
   clearTimeout(reloj); reloj = setTimeout(() => a.hidden = true, 3500);
 }
@@ -163,28 +181,51 @@ async function cargar() {
 function pintar() {
   const q = plano($('buscar').value), f = $('filtro').value;
   const ver = productos.filter(p => plano(p.nombre).includes(q) &&
-    (!f || (f === 'si' && p.cantidad > 0) || (f === 'no' && !p.cantidad) || (f === 'of' && p.oferta)));
+    (!f || (f === 'si' && p.cantidad > 0) || (f === 'no' && !p.cantidad) || (f === 'of' && p.oferta) || (f === 'bajo' && p.cantidad > 0 && p.cantidad <= 2)));
   $('total').textContent = ver.length + ' productos';
-  $('lista').innerHTML = ver.map(p => `<div class="item" data-id="${p.id}">
+  const html = ver.map(p => [p.id, `<div class="item" data-id="${p.id}">
     ${p.oferta ? '<span class="badge">OFERTA</span>' : ''}
     <img src="${esc(src(p.img))}" alt="" loading="lazy">
     <div class="info"><small>${esc(p.categorias.join(' · '))}</small><b>${esc(p.nombre)}</b>
       <span class="precio">$${p.precio.toLocaleString('es-AR')}</span><small class="${p.cantidad ? '' : 'cero'}">${p.cantidad ? 'En stock' : 'Por pedido'}</small></div>
     <div class="qty row"><button class="sec" data-d="-1" aria-label="Restar uno" ${p.cantidad ? '' : 'disabled'}>−</button><span>${p.cantidad}</span><button data-d="1" aria-label="Sumar uno">+</button></div>
-  </div>`).join('') || '<p>No hay productos con ese filtro.</p>';
+    <button class="vendi" data-vender ${p.cantidad ? '' : 'disabled'}>Vendido</button>
+  </div>`]);
+  const nodos = html.map(([id, h]) => {
+    const antes = tarjetas.get(id);
+    if (antes && antes.h === h) return antes.nodo;
+    const t = document.createElement('template'); t.innerHTML = h;
+    const nodo = t.content.firstElementChild;
+    // reutiliza la foto ya cargada
+    const vieja = antes && antes.nodo.querySelector('img'), nueva = nodo.querySelector('img');
+    if (vieja && vieja.getAttribute('src') === nueva.getAttribute('src')) nueva.replaceWith(vieja);
+    tarjetas.set(id, { h, nodo });
+    return nodo;
+  });
+  $('lista').replaceChildren(...nodos);
+  if (!nodos.length) $('lista').innerHTML = '<p>No hay productos con ese filtro.</p>';
+  if (primera && nodos.length) {
+    primera = false;
+    $('lista').classList.add('anim');
+    setTimeout(() => $('lista').classList.remove('anim'), 600);
+  }
 }
+const tarjetas = new Map();
+let primera = true;
 
 $('lista').onclick = async e => {
   const fila = e.target.closest('.item'); if (!fila) return;
   const p = productos.find(x => x.id == fila.dataset.id);
   const boton = e.target.closest('button');
   if (!boton) return abrir(p);
+  if ('vender' in boton.dataset) return vender(p, boton);
   boton.disabled = true;
   // solo guarda si el otro teléfono no cambió la cantidad mientras tanto
   const { data, error } = await db.from('productos').update({ cantidad: p.cantidad + Number(boton.dataset.d) })
     .eq('id', p.id).eq('cantidad', p.cantidad).select();
   if (error || !data.length) { aviso(error ? error.message : 'La cantidad cambió en otro teléfono. Ya la actualicé, probá de nuevo.'); return cargar(); }
   p.cantidad = data[0].cantidad; pintar();
+  boton.disabled = p.cantidad === 0 && boton.dataset.d < 0;
 };
 
 const BASE = ['Hogar','Auriculares','Parlantes','Infantil','Electronica','Soportes','Cables y Adaptadores','Luces','Invierno','Verano'];
@@ -208,6 +249,61 @@ $('chips').onclick = e => {
 function verFoto(u) { $('vista').hidden = !u; if (u) $('vista').src = u; }
 $('form').elements.img.oninput = e => verFoto(e.target.value.trim() && src(e.target.value.trim()));
 $('form').elements.foto.onchange = e => { if (e.target.files[0]) verFoto(URL.createObjectURL(e.target.files[0])); };
+
+async function vender(p, boton) {
+  const precio = prompt('Vender 1 de "' + p.nombre + '"\nPrecio de venta:', p.precio);
+  if (precio === null) return;
+  if (!/^\d+$/.test(precio.trim())) return aviso('Escribí el precio solo con números.');
+  boton.disabled = true;
+  const { error } = await db.rpc('vender', { p_id: p.id, p_precio: Number(precio) });
+  boton.disabled = false;
+  if (error) aviso('No se pudo registrar: ' + error.message); else aviso('Venta registrada');
+  cargar();
+}
+
+const pesos = n => '$' + n.toLocaleString('es-AR');
+const dia = f => new Date(f).toLocaleDateString('en-CA');
+async function traerVentas() {
+  const desde = new Date(); desde.setHours(0, 0, 0, 0); desde.setDate(desde.getDate() - 29);
+  return ok(await db.from('ventas').select('*').gte('fecha', desde.toISOString()).order('fecha', { ascending: false }));
+}
+async function estadisticas() {
+  try {
+    const v = await traerVentas();
+    const total = v.reduce((s, x) => s + x.precio, 0);
+    const conCosto = v.filter(x => x.costo !== null);
+    const ganancia = conCosto.reduce((s, x) => s + x.precio - x.costo, 0);
+    const dias = [...Array(30)].map((_, i) => { const d = new Date(); d.setDate(d.getDate() - 29 + i); return dia(d); });
+    const porDia = dias.map(d => v.filter(x => dia(x.fecha) === d).reduce((s, x) => s + x.precio, 0));
+    const max = Math.max(1, ...porDia);
+    const puntos = porDia.map((n, i) => `${10 + i * 300 / 29},${110 - n / max * 90}`).join(' ');
+    const cuenta = {};
+    v.forEach(x => { const k = x.producto_id ?? x.nombre; cuenta[k] ??= { id: x.producto_id, nombre: x.nombre, n: 0 }; cuenta[k].n++; });
+    const orden = Object.values(cuenta).sort((a, b) => b.n - a.n);
+    const reponer = orden.map(x => ({ ...x, p: productos.find(p => p.id === x.id) })).filter(x => x.p && x.p.cantidad <= 2);
+    $('datos').innerHTML = `
+      <div class="cifras"><div>Vendido<b>${pesos(total)}</b></div><div>Ganancia<b>${pesos(ganancia)}</b></div><div>Unidades<b>${v.length}</b></div></div>
+      ${v.length > conCosto.length ? `<small>${v.length - conCosto.length} ventas sin costo cargado no suman a la ganancia.</small>` : ''}
+      <h3>Ventas por día (máximo ${pesos(Math.max(...porDia))})</h3>
+      <svg viewBox="0 0 320 120" role="img" aria-label="Ventas por día"><polyline points="${puntos}" fill="none" stroke="#0a0a0c" stroke-width="2.5" stroke-linejoin="round"/></svg>
+      <h3>Los 5 más vendidos</h3>
+      ${orden.slice(0, 5).map(x => `<div class="fila">${esc(x.nombre)} (${x.n})<div class="barra" style="width:${x.n / orden[0].n * 100}%"></div></div>`).join('') || '<p>Todavía no hay ventas.</p>'}
+      <h3>Conviene reponer</h3>
+      ${reponer.map(x => `<div class="fila">${esc(x.nombre)}: quedan ${x.p.cantidad}, se vendieron ${x.n}</div>`).join('') || '<p>Nada urgente.</p>'}
+      <h3>Últimas ventas</h3>
+      ${v.slice(0, 10).map(x => `<div class="fila row"><span class="grow">${esc(x.nombre)}<br>${pesos(x.precio)}, ${new Date(x.fecha).toLocaleDateString('es-AR')}</span><button class="sec" data-anular="${x.id}">Anular</button></div>`).join('')}`;
+  } catch (e) { $('datos').textContent = 'No se pudieron cargar las ventas: ' + e.message; }
+}
+$('verStats').onclick = () => { $('datos').textContent = 'Cargando…'; $('stats').showModal(); estadisticas(); };
+$('cerrarStats').onclick = () => $('stats').close();
+$('datos').onclick = async e => {
+  const b = e.target.closest('[data-anular]');
+  if (!b || !confirm('¿Anular esta venta y devolver la unidad al stock?')) return;
+  b.disabled = true;
+  const { error } = await db.rpc('anular', { p_venta: Number(b.dataset.anular) });
+  if (error) aviso(error.message);
+  await cargar(); estadisticas();
+};
 
 function abrir(p) {
   actual = p;
@@ -277,7 +373,7 @@ $('borrar').onclick = async () => {
 $('copia').onclick = async () => {
   await cargar();
   const a = document.createElement('a');
-  a.href = URL.createObjectURL(new Blob([JSON.stringify({ productos, costos }, null, 2)], { type: 'application/json' }));
+  a.href = URL.createObjectURL(new Blob([JSON.stringify({ productos, costos, ventas: (await db.from('ventas').select('*')).data }, null, 2)], { type: 'application/json' }));
   a.download = 'respaldo-importodo-' + new Date().toISOString().slice(0, 10) + '.json';
   a.click();
 };
@@ -288,7 +384,7 @@ $('login').onsubmit = async e => {
   if (error) return aviso('No se pudo entrar. Revisá el email y la contraseña.');
   iniciar();
 };
-$('salir').onclick = async () => { await db.auth.signOut(); iniciar(); };
+$('salir').onclick = async () => { $('stats').close(); await db.auth.signOut(); iniciar(); };
 $('cerrar').onclick = () => $('ficha').close();
 $('nuevo').onclick = () => abrir(null);
 $('buscar').oninput = $('filtro').onchange = pintar;
