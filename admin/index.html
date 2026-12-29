@@ -39,11 +39,45 @@ label{display:block;font-size:13px;font-weight:600;margin-top:10px}
 label.check{display:flex;gap:8px;align-items:center}
 label.check input{width:20px;height:20px}
 #aviso{position:fixed;left:12px;right:12px;bottom:74px;margin:auto;max-width:420px;background:#0a0a0c;color:#fff;padding:12px;border-radius:14px;text-align:center;z-index:9}
+
+/* liquid glass */
+body{background:radial-gradient(circle at top,#f8f9fa,#e5e7eb) fixed}
+header{background:linear-gradient(180deg,#ffffff2e,#ffffff0a 40%,#0000),#0a0a0ed9;backdrop-filter:blur(22px) saturate(210%);-webkit-backdrop-filter:blur(22px) saturate(210%);border-bottom:1px solid #fff3;box-shadow:inset 0 1px 0 #fff6,0 8px 32px #0004}
+header img{width:40px;height:40px;border-radius:50%}
+button{background:linear-gradient(180deg,#ffffff2b,#fff0 50%),#0a0a0c;border:1px solid #ffffff24;box-shadow:inset 0 1px 0 #ffffff4d,0 4px 12px #0003;transition:transform .25s cubic-bezier(.34,1.45,.64,1)}
+button:active{transform:scale(.93)}
+button.sec{background:linear-gradient(160deg,#fff,#ffffff8c);color:#1d1d1f;border-color:#fff;box-shadow:inset 0 1px 0 #fff,0 0 0 1px #0000000d,0 2px 8px #00000012}
+header button{background:linear-gradient(180deg,#ffffff2e,#ffffff0f)}
+button.red{background:#ff3b30}
+#lista{display:grid;grid-template-columns:repeat(2,1fr);gap:12px;align-content:start}
+@media(min-width:600px){#lista{grid-template-columns:repeat(3,1fr)}}
+.item{position:relative;overflow:hidden;display:flex;flex-direction:column;align-items:center;gap:6px;text-align:center;padding:12px;border-radius:20px;cursor:pointer;background:linear-gradient(160deg,#fff,#ffffff8c);border:1px solid #fff;box-shadow:inset 0 1px 0 #fff,0 0 0 1px #0000000d,0 6px 20px #00000012;transition:transform .4s cubic-bezier(.34,1.4,.64,1),box-shadow .3s;animation:entra .4s ease backwards}
+.item::before{content:'';position:absolute;top:-50%;left:-45%;width:70%;height:55%;background:linear-gradient(135deg,#ffffffbf,#fff0 60%);transform:rotate(25deg);pointer-events:none;transition:.6s}
+@media(hover:hover){.item:hover{transform:translateY(-6px);box-shadow:0 16px 36px #00000024}.item:hover::before{top:-30%;left:-20%}}
+.item img{width:100%;height:130px;object-fit:contain;border-radius:12px;background:#fff}
+.item .info{width:100%;flex:1}
+.item b{display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;min-height:2.8em}
+.precio{display:block;font-size:18px;font-weight:600}
+.badge{position:absolute;top:8px;left:8px;background:#ff3b30;color:#fff;font-size:10px;font-weight:600;padding:3px 8px;border-radius:99px;z-index:1}
+dialog{background:linear-gradient(160deg,#fffffff7,#ffffffe0);border:1px solid #fff;box-shadow:0 20px 60px #0006}
+dialog[open]{animation:entra .4s cubic-bezier(.34,1.4,.64,1)}
+#vista{display:block;width:100%;height:200px;object-fit:contain;background:#fff;border-radius:16px;margin-top:10px}
+#chips{display:flex;flex-wrap:wrap;gap:8px;margin-top:6px}
+#chips button{padding:7px 14px;font-size:13px}
+#login{position:fixed;inset:0;max-width:none;margin:0;background:radial-gradient(circle at 50% 20%,#24243a,#000 65%);color:#fff;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:12px;padding:24px}
+#login>*{max-width:320px;width:100%}
+#login img{width:120px;height:120px;border-radius:50%;border:2px solid #fff4;box-shadow:0 0 30px #fff3}
+#login h1{text-align:center;margin-bottom:8px}
+#login input{background:#ffffff14;border-color:#fff3;color:#fff}
+#login button{background:#fff;color:#000;padding:13px}
+@keyframes entra{from{opacity:0;transform:translateY(18px)}}
+@media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
 </style>
 </head>
 <body>
 <form id="login" hidden>
-  <h1>Panel de Importodo CyG</h1>
+  <img src="../importodocyg-logo.jpg" alt="Importodo CyG">
+  <h1>Panel de Administrador</h1>
   <input name="email" type="email" placeholder="Email" autocomplete="username" required>
   <input name="clave" type="password" placeholder="Contraseña" autocomplete="current-password" required>
   <button>Entrar</button>
@@ -51,7 +85,7 @@ label.check input{width:20px;height:20px}
 
 <div id="app" hidden>
   <header><div class="wrap">
-    <div class="row"><h1 class="grow" id="total">Inventario</h1><button id="copia">Exportar</button><button id="salir">Salir</button></div>
+    <div class="row"><img src="../importodocyg-logo.jpg" alt=""><h1 class="grow" id="total">Inventario</h1><button id="copia">Exportar</button><button id="salir">Salir</button></div>
     <div class="row filtros">
       <input id="buscar" type="search" placeholder="Buscar producto">
       <select id="filtro"><option value="">Todos</option><option value="si">Disponibles</option><option value="no">Por Pedido</option><option value="of">En oferta</option></select>
@@ -65,16 +99,18 @@ label.check input{width:20px;height:20px}
 <form id="form">
   <h2 id="titulo"></h2>
   <label>Nombre<input name="nombre" required></label>
+  <img id="vista" alt="Foto del producto">
+  <label>Foto principal (link)<input name="img"></label>
+  <label>Subir foto principal<input name="foto" type="file" accept="image/*"></label>
   <div class="row">
     <label class="grow">Precio<input name="precio" type="number" min="0" step="1" inputmode="numeric" required></label>
     <label class="grow">Costo (privado)<input name="costo" type="number" min="0" step="1" inputmode="numeric"></label>
     <label class="grow">Cantidad<input name="cantidad" type="number" min="0" step="1" inputmode="numeric" required></label>
   </div>
   <label class="check"><input name="oferta" type="checkbox">En oferta</label>
-  <label>Categorías (separadas por coma)<input name="categorias"></label>
+  <label>Categorías (tocá una o varias)</label>
+  <div id="chips"></div>
   <label>Descripción<textarea name="specs" rows="3"></textarea></label>
-  <label>Foto principal (link)<input name="img"></label>
-  <label>Subir foto principal<input name="foto" type="file" accept="image/*"></label>
   <label>Otras fotos (un link por línea)<textarea name="imagenes" rows="3"></textarea></label>
   <label>Subir más fotos<input name="fotos" type="file" accept="image/*" multiple></label>
   <label>Video (link)<input name="video"></label>
@@ -129,10 +165,11 @@ function pintar() {
   const ver = productos.filter(p => plano(p.nombre).includes(q) &&
     (!f || (f === 'si' && p.cantidad > 0) || (f === 'no' && !p.cantidad) || (f === 'of' && p.oferta)));
   $('total').textContent = ver.length + ' productos';
-  $('lista').innerHTML = ver.map(p => `<div class="item row" data-id="${p.id}">
+  $('lista').innerHTML = ver.map(p => `<div class="item" data-id="${p.id}">
+    ${p.oferta ? '<span class="badge">OFERTA</span>' : ''}
     <img src="${esc(src(p.img))}" alt="" loading="lazy">
-    <div class="info grow"><b>${esc(p.nombre)}</b>
-      <small class="${p.cantidad ? '' : 'cero'}">$${p.precio.toLocaleString('es-AR')}${p.oferta ? ', en oferta' : ''}${p.cantidad ? '' : ', por pedido'}</small></div>
+    <div class="info"><small>${esc(p.categorias.join(' · '))}</small><b>${esc(p.nombre)}</b>
+      <span class="precio">$${p.precio.toLocaleString('es-AR')}</span><small class="${p.cantidad ? '' : 'cero'}">${p.cantidad ? 'En stock' : 'Por pedido'}</small></div>
     <div class="qty row"><button class="sec" data-d="-1" aria-label="Restar uno" ${p.cantidad ? '' : 'disabled'}>−</button><span>${p.cantidad}</span><button data-d="1" aria-label="Sumar uno">+</button></div>
   </div>`).join('') || '<p>No hay productos con ese filtro.</p>';
 }
@@ -150,6 +187,28 @@ $('lista').onclick = async e => {
   p.cantidad = data[0].cantidad; pintar();
 };
 
+const BASE = ['Hogar','Auriculares','Parlantes','Infantil','Electronica','Soportes','Cables y Adaptadores','Luces','Invierno','Verano'];
+let elegidas = new Set();
+function pintarChips() {
+  const todas = [...new Set([...BASE, ...productos.flatMap(p => p.categorias), ...elegidas])];
+  $('chips').innerHTML = todas.map(c => `<button type="button" class="${elegidas.has(c) ? '' : 'sec'}" aria-pressed="${elegidas.has(c)}" data-c="${esc(c)}">${esc(c)}</button>`).join('') +
+    '<button type="button" class="sec" id="otra">+ Nueva</button>';
+}
+$('chips').onclick = e => {
+  const b = e.target.closest('button'); if (!b) return;
+  if (b.id === 'otra') {
+    const n = (prompt('Nombre de la categoría nueva:') || '').trim();
+    if (!n) return;
+    // si ya existe con otras mayúsculas, usa la que está
+    const igual = [...$('chips').querySelectorAll('[data-c]')].find(x => plano(x.dataset.c) === plano(n));
+    elegidas.add(igual ? igual.dataset.c : n);
+  } else elegidas.has(b.dataset.c) ? elegidas.delete(b.dataset.c) : elegidas.add(b.dataset.c);
+  pintarChips();
+};
+function verFoto(u) { $('vista').hidden = !u; if (u) $('vista').src = u; }
+$('form').elements.img.oninput = e => verFoto(e.target.value.trim() && src(e.target.value.trim()));
+$('form').elements.foto.onchange = e => { if (e.target.files[0]) verFoto(URL.createObjectURL(e.target.files[0])); };
+
 function abrir(p) {
   actual = p;
   const f = $('form'); f.reset();
@@ -158,10 +217,12 @@ function abrir(p) {
   if (p) {
     for (const k of ['nombre', 'precio', 'cantidad', 'specs', 'img', 'video']) f.elements[k].value = p[k] ?? '';
     f.oferta.checked = p.oferta;
-    f.categorias.value = p.categorias.join(', ');
     f.imagenes.value = p.imagenes.join('\n');
     f.costo.value = costos[p.id] ?? '';
   }
+  elegidas = new Set(p ? p.categorias : []);
+  pintarChips();
+  verFoto(p && p.img ? src(p.img) : '');
   $('ficha').showModal();
 }
 
@@ -188,7 +249,7 @@ $('form').onsubmit = async e => {
     const d = {
       nombre: f.nombre.value.trim(), precio: Number(f.precio.value), oferta: f.oferta.checked,
       specs: f.specs.value, img: f.img.value.trim(), video: f.video.value.trim() || null,
-      categorias: f.categorias.value.split(',').map(s => s.trim()).filter(Boolean),
+      categorias: [...elegidas],
       imagenes: f.imagenes.value.split('\n').map(s => s.trim()).filter(Boolean)
     };
     // no pisa la cantidad si no la tocaste en la ficha
