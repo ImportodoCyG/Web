@@ -1967,7 +1967,7 @@
                             height 0.55s cubic-bezier(0.34, 1.2, 0.64, 1), bottom 0.55s cubic-bezier(0.34, 1.2, 0.64, 1), transform 0.5s cubic-bezier(0.34, 1.3, 0.64, 1), opacity 0.35s ease;
             }
             body.dock-on .mobile-dock { transform: none; opacity: 1; pointer-events: auto; }
-            body.dock-min .mobile-dock { left: 12px; width: 60px; height: 60px; bottom: 32px; }
+            body.dock-min .mobile-dock { left: 10px; width: 65px; height: 65px; bottom: 32px; }
             body.kb-open .mobile-dock, body.kb-open .dock-menu { transform: translateY(160%); opacity: 0; pointer-events: none; }
 
             .dock-glass {
@@ -2009,7 +2009,7 @@
             .dock-item.active svg { fill: currentColor; transform: scale(1.1); }
             .dock-wa .dock-ico svg, .dock-wa.active .dock-ico svg { fill: #25d366; }
 
-            .dock-logo { width: 38px; height: 38px; border-radius: 50%; object-fit: cover; border: 2px solid rgba(255,255,255,0.25); opacity: 0.8; transition: all 0.4s cubic-bezier(0.34, 1.5, 0.64, 1); }
+            .dock-logo { width: 43px; height: 43px; border-radius: 50%; object-fit: cover; border: 2px solid rgba(255,255,255,0.25); opacity: 0.8; transition: all 0.4s cubic-bezier(0.34, 1.5, 0.64, 1); }
             .dock-item.active .dock-logo { opacity: 1; border-color: #fff; transform: scale(1.08); box-shadow: 0 0 0 3px rgba(255,255,255,0.16), 0 0 14px rgba(255,255,255,0.35); }
 
             /* tres rayitas → X cuando el menú está abierto */
@@ -2029,7 +2029,7 @@
                 transform: scale(0.5) rotate(-25deg); -webkit-tap-highlight-color: transparent;
                 transition: opacity 0.25s ease, transform 0.5s cubic-bezier(0.34, 1.5, 0.64, 1);
             }
-            .dock-fab img { width: 48px; height: 48px; border-radius: 50%; object-fit: cover; border: 2px solid rgba(255,255,255,0.45); }
+            .dock-fab img { width: 53px; height: 53px; border-radius: 50%; object-fit: cover; border: 2px solid rgba(255,255,255,0.45); }
             body.dock-min .dock-fab { opacity: 1; pointer-events: auto; transform: none; transition-delay: 0.18s; }
             .dock-fab:active { transform: scale(0.9) !important; }
 
@@ -2103,6 +2103,77 @@
             .mobile-dock, .dock-glass, .dock-nav, .dock-item, .dock-fab, .dock-menu, .dock-burger i, .swipe-hint, .cart-clear { transition-duration: 0.01s !important; }
             .page-enter.slide-r, .page-enter.slide-l { animation: none; }
         }
+
+        /* ===== SIN CUADRITO AZUL AL TOCAR (navegador) ===== */
+        button, a, .navbar-logo, .product-card, .related-card, .cart-offer-card, .cat-pill, summary {
+            -webkit-tap-highlight-color: transparent;
+        }
+        button:focus:not(:focus-visible), a:focus:not(:focus-visible) { outline: none; }
+
+        /* ===== FLECHITA DE SUBIR (compu): deja el título "Algunos de Nuestros Productos" a la vista, debajo del navbar fijo ===== */
+        @media (min-width: 641px) {
+            #catalogo { scroll-margin-top: 95px; }  
+        }
+
+        /* ===== BARRA DE ARRIBA (celular): mismos efectos que la de abajo ===== */
+        .mobile-cart-btn svg, .mobile-toggle svg { transition: fill 0.3s ease, transform 0.45s cubic-bezier(0.34, 1.6, 0.64, 1); }
+        .mobile-cart-btn.active, .mobile-toggle.active, .mobile-toggle.menu-open {
+            background: linear-gradient(180deg, rgba(255,255,255,0.34), rgba(255,255,255,0.12));
+            border-color: rgba(255,255,255,0.4);
+            box-shadow: inset 0 1px 0 rgba(255,255,255,0.45), 0 0 0 3px rgba(255,255,255,0.1), 0 2px 8px rgba(0,0,0,0.2);
+        }
+        .mobile-cart-btn.active svg { fill: currentColor; transform: scale(1.1); }
+        @media (max-width: 640px) {
+            .navbar-logo img { transition: border-color 0.4s ease, box-shadow 0.4s ease; }
+            .navbar-logo.active img { border-color: #fff; box-shadow: 0 0 0 3px rgba(255,255,255,0.16), 0 0 14px rgba(255,255,255,0.35); }
+        }
+
+        /* ===== REDES: Marketplace + mini ventana de perfiles de Facebook ===== */
+        .social-links-grid { flex-wrap: wrap; }
+        .social-icon-link.marketplace:hover {
+            background: linear-gradient(135deg, #0a7cff 0%, #a033ff 100%);
+            transform: scale(1.1);
+        }
+        .fb-wrap { position: relative; display: inline-flex; }
+        .fb-wrap.open > .social-icon-link.facebook { background: #1877F2; }
+        .fb-menu {
+            position: absolute; z-index: 60;
+            bottom: calc(100% + 14px); left: 50%;
+            width: 268px; max-width: calc(100vw - 32px);
+            padding: 8px; border-radius: 22px;
+            display: flex; flex-direction: column; gap: 4px; text-align: left;
+            background: linear-gradient(180deg, rgba(255,255,255,0.2) 0%, rgba(255,255,255,0.04) 45%, rgba(255,255,255,0) 100%), rgba(10, 10, 14, 0.82);
+            backdrop-filter: blur(22px) saturate(210%) brightness(1.1);
+            -webkit-backdrop-filter: blur(22px) saturate(210%) brightness(1.1);
+            border: 1px solid rgba(255,255,255,0.22);
+            box-shadow: inset 0 1px 0 rgba(255,255,255,0.4), 0 14px 40px rgba(0,0,0,0.35);
+            opacity: 0; visibility: hidden; pointer-events: none;
+            transform: translateX(-50%) translateY(10px) scale(0.95); transform-origin: 50% 100%;
+            transition: opacity 0.25s ease, transform 0.45s cubic-bezier(0.34, 1.4, 0.64, 1), visibility 0s linear 0.45s;
+        }
+        .fb-wrap.open .fb-menu {
+            opacity: 1; visibility: visible; pointer-events: auto;
+            transform: translateX(-50%) translateY(0) scale(1);
+            transition-delay: 0s;
+        }
+        .fb-item {
+            display: flex; align-items: center; gap: 12px; padding: 8px 10px; border-radius: 16px;
+            color: #fff; background: transparent; border: 1px solid transparent;
+            transition: background 0.25s ease, transform 0.3s cubic-bezier(0.34, 1.45, 0.64, 1);
+        }
+        .fb-item:hover { background: linear-gradient(180deg, rgba(255,255,255,0.18), rgba(255,255,255,0.05)); border-color: rgba(255,255,255,0.16); }
+        .fb-item:active { transform: scale(0.96); }
+        .fb-avatar {
+            width: 44px; height: 44px; border-radius: 50%; flex-shrink: 0; overflow: hidden;
+            background: #2a2a2e; border: 2px solid rgba(255,255,255,0.3);
+            display: flex; align-items: center; justify-content: center;
+        }
+        .fb-avatar img { width: 100%; height: 100%; object-fit: cover; display: block; }
+        .fb-avatar.fb-initial { font-weight: 700; font-size: 18px; color: #fff; background: #1877F2; }
+        .fb-name { flex: 1; min-width: 0; font-size: 14px; font-weight: 600; line-height: 1.25; }
+        .fb-name small { display: block; font-size: 11px; font-weight: 500; color: rgba(255,255,255,0.6); }
+        .fb-chev { width: 16px; height: 16px; flex-shrink: 0; color: rgba(255,255,255,0.55); }
+        @media (prefers-reduced-motion: reduce) { .fb-menu, .fb-item { transition-duration: 0.01s; } }
 </style>
 </head>
 <body>
@@ -2152,10 +2223,7 @@
                 <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="9" cy="21" r="1"/><circle cx="20" cy="21" r="1"/><path d="M1 1h4l2.68 13.39a2 2 0 0 0 2 1.61h9.72a2 2 0 0 0 2-1.61L23 6H6"/></svg>
                 <span class="mobile-cart-badge" id="mobileCartBadge" style="display:none">0</span>
             </button>
-            <button class="mobile-toggle" onclick="toggleMobile()">
-                <svg id="menuIcon" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="3" y1="12" x2="21" y2="12"/><line x1="3" y1="6" x2="21" y2="6"/><line x1="3" y1="18" x2="21" y2="18"/></svg>
-                <svg id="closeIcon" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="display:none"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
-            </button>
+            <button class="mobile-toggle" onclick="toggleMobile()" aria-label="Menú"><span class="dock-burger"><i></i><i></i><i></i></span></button>
         </div>
     </div>
     <div class="mobile-menu" id="mobileMenu">
@@ -2240,7 +2308,10 @@
                 <a href="https://www.facebook.com/importodocyg" target="_blank" class="social-icon-link facebook" title="Seguinos en Facebook">
                     <svg viewBox="0 0 512 512"><path fill="currentColor" d="M504 256C504 119 393 8 256 8S8 119 8 256c0 123.78 90.69 226.38 209.25 245.47V332.69h-57.3V256h57.3v-58.46c0-56.74 33.82-88.08 85.24-88.08 24.63 0 50.36 4.4 50.36 4.4v55.35h-28.36c-28.12 0-36.87 17.46-36.87 35.35V256h62.47l-10 76.69h-52.47V501.47C413.31 482.38 504 379.78 504 256z"/></svg>
                 </a>
-                <a href="#" target="_blank" class="social-icon-link tiktok" title="Seguinos en TikTok">
+                <a href="https://www.facebook.com/marketplace/profile/1526433613/" target="_blank" rel="noopener noreferrer" class="social-icon-link marketplace" title="Marketplace">
+                    <svg viewBox="0 0 24 24"><path fill="currentColor" d="M4 4h16l2 5a3 3 0 0 1-5 2.1 3 3 0 0 1-5 0 3 3 0 0 1-5 0A3 3 0 0 1 2 9l2-5zm1 9.2c.33.1.66.15 1 .15V20h12v-6.65c.34 0 .67-.05 1-.15V21a1 1 0 0 1-1 1H6a1 1 0 0 1-1-1v-7.8z"/></svg>
+                </a>
+                <a href="https://www.tiktok.com/@importodo.cyg?is_from_webapp=1&sender_device=pc" target="_blank" class="social-icon-link tiktok" title="Seguinos en TikTok">
                     <svg viewBox="0 0 448 512"><path fill="currentColor" d="M448 209.91a210.06 210.06 0 0 1-122.77-39.25v178.72c0 101.71-83.03 184.71-185.31 184.71S4.31 451.12 4.31 349.4s83.03-184.71 185.31-184.71a189.62 189.62 0 0 1 34.2 3.1v113.6a88.18 88.18 0 0 0-34.2-6.1c-49.11 0-88.1 39-88.1 88.1s38.99 88.1 88.1 88.1 88.1-39 88.1-88.1V0h111.6a102.66 102.66 0 0 0 20.8 4.8 102.62 102.62 0 0 0 10.9 1.4 102.13 102.13 0 0 0 10.1.7 101.32 101.32 0 0 0 12.1-.5h.1v112a101.57 101.57 0 0 1-72.7-32.19l.17 38.31a209.73 209.73 0 0 1 122.77 39.25v76.23z"/></svg>
                 </a>
             </div>
@@ -2293,7 +2364,7 @@
 
 // ===== DATA =====
 
-const products = [
+let products = [
 
     { id: 1, name: "TV BOX 2+8G Time", price: 45000, isOffer: false, outOfStock: true, specs: "Con comando de voz y Xuper TV: Películas – Series – Futbol – etc...", img: "https://oncealpormayor.com.ar/wp-content/uploads/2025/09/TVB-48021.jpg", category: ["Hogar", "Electronica"] },
 
@@ -2779,7 +2850,7 @@ const products = [
 
     { id: 242, name: "Micrófono Parlante Karaoke Bluetooht ", price: 11000, isOffer: false, outOfStock: true, specs: "", img: "https://www.oestech.com.ar/fotos/FD1491.jpg", category: ["Infantil", "Parlantes"] },
 
-    { id: 243, name: "Pelota Spiner con Luz", price: 8000, isOffer: false, outOfStock: false, specs: "", img: "https://http2.mlstatic.com/D_NQ_NP_732420-MLA118481069004_102026-O.webp", images: ["https://d22fxaf9t8d39k.cloudfront.net/2b4a9decdf867abce857853130515ba964646834140b8143d89e1175ecc86395322385.png"], category: ["Infantil"] },
+    { id: 243, name: "Pelota Spiner con Luz", price: 8000, isOffer: true, outOfStock: false, specs: "", img: "https://http2.mlstatic.com/D_NQ_NP_732420-MLA118481069004_102026-O.webp", images: ["https://d22fxaf9t8d39k.cloudfront.net/2b4a9decdf867abce857853130515ba964646834140b8143d89e1175ecc86395322385.png"], category: ["Infantil"] },
 
     { id: 244, name: "Raqueta Mata Mosquitos Recargable", price: 12000, isOffer: false, outOfStock: false, specs: "", img: "https://http2.mlstatic.com/D_NQ_NP_785661-MLA89001544152_082025-O.webp", category: ["Hogar", "Electronica"] },
 
@@ -2787,15 +2858,71 @@ const products = [
 
     { id: 246, name: "Compresor de Aire Portátil Inflador Potente", price: 1000, isOffer: false, outOfStock: false, specs: "", img: "https://http2.mlstatic.com/D_NQ_NP_970631-MLA99457235862_112025-O.webp", category: ["Hogar"] },
 
-    { id: 247, name: "Carpa Castillo", price: 22000, isOffer: false, outOfStock: false, specs: "", img: "https://impotekno.com/fotos/SD-1060.jpg", category: ["Infantil"] },
+    { id: 247, name: "Carpa Castillo", price: 20000, isOffer: false, outOfStock: false, specs: "", img: "https://impotekno.com/fotos/SD-1060.jpg", category: ["Infantil"] },
 
     { id: 248, name: "Cepillo Masajeador para Jabón", price: 4500, isOffer: false, outOfStock: false, specs: "Sirve para personas y mascotas.", img: "https://impotekno.com/fotos/MELECH-677.jpg", category: ["Hogar"] },
 
     { id: 249, name: "Set Kit de Llaves Tubo (8Mm-24Mm) 12 Piezas", price: 20000, isOffer: false, outOfStock: true, specs: "", img: "https://acdn-us.mitiendanube.com/stores/006/281/009/products/01-e12c2349c1530b079c17544266385428-1024-1024.webp", images: ["https://acdn-us.mitiendanube.com/stores/006/281/009/products/platilla_herramientas_llaves_tubo_12pzs_65-32ac0573a13edf55dd17806945593701-640-0.webp"], category: ["Hogar"] },
 
-    { id: 250, name: "Saca Callos Lima Recargable", price: 10000, isOffer: false, outOfStock: false, specs: "", img: "https://breaktime.com.ar/wp-content/uploads/MA-21.png", category: ["E;rctronica"] },
+    { id: 250, name: "Saca Callos Lima Recargable", price: 10000, isOffer: false, outOfStock: false, specs: "", img: "https://breaktime.com.ar/wp-content/uploads/MA-21.png", category: ["Electronica"] },
+
+    { id: 251, name: "Linterna LED de Trabajo con Iman", price: 17000, isOffer: false, outOfStock: false, specs: "", img: "https://electrostore.com.ar/wp-content/uploads/2026/07/LINTERNA-LED-DE-TRABAJO-RECARGABLE-CON-IMAN-Y-CLIP-ZJ-890.jpg", images: ["https://impotekno.com/fotos/MELECH-609.jpg"], category: ["Luces"] },
+
+    { id: 252, name: "Soporte Celular para Moto/Bici", price: 14000, isOffer: false, outOfStock: false, specs: "", img: "https://http2.mlstatic.com/D_Q_NP_2X_634740-CBT118738979915_102026-P.webp", images: [""], category: ["Soportes"] },
+
+    { id: 253, name: "Mascota Interactiva con Sonido y Movimiento", price: 18000, isOffer: false, outOfStock: false, specs: "", img: "https://http2.mlstatic.com/D_NQ_NP_659989-MLA113445853812_072026-O.webp", images: ["https://www.oestech.com.ar/fotos/PLUSH-PET-2.jpg"], category: ["Infantil"] },
+
+    { id: 254, name: "Lnkzqypk", price: 1000, isOffer: false, outOfStock: false, specs: "", img: "https://eleventech.com.ar/26165-home_default/kit-infantil-gatito-4-en-1-auriculares-bluetooth-reloj-y-consola-portatil.jpg", images: [""], category: ["Infantil", "Auriculares"] },
+
+    { id: 255, name: "Lnkzqypk", price: 1000, isOffer: false, outOfStock: false, specs: "", img: "https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcR2puNjyKAhVAvH445gqpQ7tiHeZb12oEsHKwKW72TAf7DH7fmcf21uLhU&s=10", images: [""], category: ["Infantil", "Auriculares"] },
+
+    { id: 256, name: "Lnkzqypk", price: 1000, isOffer: false, outOfStock: false, specs: "", img: "https://worldtronik.com/wp-content/uploads/2026/12/TWS-53A.jpg", images: [""], category: ["Infantil", "Auriculares"] },
+
+    { id: 257, name: "Lnkzqypk", price: 25000, isOffer: false, outOfStock: false, specs: "", img: "https://eleventech.com.ar/26172-medium_default/kit-4-en-1-auriculares-bluetooth-parlante-mini-ventilador-y-funda-tws-106a.jpg", images: ["https://eleventech.com.ar/26194-large_default/kit-4-en-1-auriculares-bluetooth-parlante-mini-ventilador-y-funda-tws-106a.jpg", "https://eleventech.com.ar/26195-large_default/kit-4-en-1-auriculares-bluetooth-parlante-mini-ventilador-y-funda-tws-106a.jpg", "https://eleventech.com.ar/26194-large_default/kit-4-en-1-auriculares-bluetooth-parlante-mini-ventilador-y-funda-tws-106a.jpg"], category: ["Auriculares", "Parlantes"] },
 
 ];
+
+// ===== PRODUCTOS DESDE SUPABASE (se editan en /admin) =====
+// La lista de arriba queda solo como respaldo si la base no responde.
+const SB_URL = 'https://iqcwrqtysmcckbehgdpl.supabase.co';
+const SB_KEY = 'sb_publishable_Vy54AYqXozRe-xfy4Hln3Q_YaAz6gKZ';
+const PRODUCTOS_CACHE = 'importodocyg_productos_v1';
+const hashInicial = location.hash;
+try {
+    const guardados = JSON.parse(localStorage.getItem(PRODUCTOS_CACHE));
+    if (Array.isArray(guardados) && guardados.length) products = guardados;
+} catch (e) {}
+
+async function sincronizarProductos() {
+    try {
+        const campos = 'id,nombre,precio,oferta,disponible,specs,img,imagenes,video,categorias';
+        const r = await fetch(SB_URL + '/rest/v1/productos?select=' + campos + '&order=id', { headers: { apikey: SB_KEY }, cache: 'no-store' });
+        if (!r.ok) return;
+        const nuevos = (await r.json()).map(p => ({
+            id: p.id, name: p.nombre, price: p.precio, isOffer: p.oferta, outOfStock: !p.disponible,
+            specs: p.specs, img: p.img, images: p.imagenes, video: p.video || '', category: p.categorias
+        }));
+        if (!nuevos.length) return;
+        const cambio = JSON.stringify(nuevos) !== JSON.stringify(products);
+        products = nuevos;
+        try { localStorage.setItem(PRODUCTOS_CACHE, JSON.stringify(nuevos)); } catch (e) {}
+        agregarCategorias();
+        if (!cambio) return;
+        // actualiza el carrito con los precios nuevos y saca lo que ya no existe
+        cart = cart.map(i => ({ product: products.find(p => p.id === i.product.id), quantity: i.quantity })).filter(i => i.product);
+        updateCartBadge();
+        const buscando = document.activeElement && document.activeElement.closest('.search-wrap');
+        const m = hashInicial.match(/^#producto-(\d+)$/);
+        if (m && currentSection !== 'detail' && location.hash === hashInicial && products.some(p => p.id === +m[1])) viewProduct(+m[1]);
+        else renderSection();
+        if (buscando) { const inp = document.querySelector('.search-wrap input'); if (inp) inp.focus(); }
+    } catch (e) {} // sin conexión: se sigue con la copia guardada
+}
+
+// las categorías nuevas creadas en el panel aparecen solas en los filtros
+function agregarCategorias() {
+    products.forEach(p => [].concat(p.category || []).forEach(c => { if (!categories.includes(c)) categories.push(c); }));
+}
 
 const categories = ['Todos', 'Hogar', 'Auriculares', 'Parlantes', 'Infantil', 'Electronica', 'Soportes', 'Cables y Adaptadores', 'Luces', 'Invierno', 'Verano'];
 
@@ -2872,18 +2999,81 @@ const socialLinksHTML = `
 <div class="social-links">
     <a href="https://www.instagram.com/clauyguillesenaimportodocyg/" class="social-link ig" title="Instagram"><svg viewBox="0 0 16 16"><path d="M8 0C5.829 0 5.556.01 4.703.048 3.85.088 3.269.222 2.76.42a3.917 3.917 0 0 0-1.417.923A3.927 3.927 0 0 0 .42 2.76C.222 3.268.087 3.85.048 4.7.01 5.555 0 5.827 0 8.001c0 2.172.01 2.444.048 3.297.04.852.174 1.433.372 1.942.205.526.478.972.923 1.417.444.445.89.719 1.416.923.51.198 1.09.333 1.942.372C5.555 15.99 5.827 16 8 16s2.444-.01 3.298-.048c.851-.04 1.434-.174 1.943-.372a3.916 3.916 0 0 0 1.416-.923c.445-.445.718-.891.923-1.417.197-.509.332-1.09.372-1.942C15.99 10.445 16 10.173 16 8s-.01-2.445-.048-3.299c-.04-.851-.175-1.433-.372-1.941a3.926 3.926 0 0 0-.923-1.417A3.911 3.911 0 0 0 13.24.42c-.51-.198-1.092-.333-1.943-.372C10.443.01 10.172 0 7.998 0h.003zm-.717 1.442h.718c2.136 0 2.389.007 3.232.046.78.036 1.204.166 1.486.275.373.145.64.319.92.599.28.28.453.546.598.92.11.281.24.705.275 1.485.039.843.047 1.096.047 3.231s-.008 2.389-.047 3.232c-.035.78-.166 1.203-.275 1.485a2.47 2.47 0 0 1-.599.919c-.28.28-.546.453-.92.598-.28.11-.704.24-1.485.276-.843.038-1.096.047-3.232.047s-2.39-.009-3.233-.047c-.78-.036-1.203-.166-1.485-.276a2.478 2.478 0 0 1-.92-.598 2.48 2.48 0 0 1-.6-.92c-.109-.281-.24-.705-.275-1.485-.038-.843-.046-1.096-.046-3.233 0-2.136.008-2.388.046-3.231.036-.78.166-1.204.276-1.486.145-.373.319-.64.599-.92.28-.28.546-.453.92-.598.282-.11.705-.24 1.485-.276.738-.034 1.024-.044 2.515-.045v.002zm4.988 1.328a.96.96 0 1 0 0 1.92.96.96 0 0 0 0-1.92zm-4.27 1.122a4.109 4.109 0 1 0 0 8.217 4.109 4.109 0 0 0 0-8.217zm0 1.441a2.667 2.667 0 1 1 0 5.334 2.667 2.667 0 0 1 0-5.334z"/></svg></a>
     <a href="https://www.facebook.com/importodocyg" class="social-link fb" title="Facebook"><svg viewBox="0 0 16 16"><path d="M16 8.049c0-4.446-3.582-8.05-8-8.05C3.58 0-.002 3.603-.002 8.05c0 4.017 2.926 7.347 6.75 7.951v-5.625h-2.03V8.05H6.75V6.275c0-2.017 1.195-3.131 3.022-3.131.876 0 1.791.157 1.791.157v1.98h-1.009c-.993 0-1.303.621-1.303 1.258v1.51h2.218l-.354 2.326H9.25V16c3.824-.604 6.75-3.934 6.75-7.951z"/></svg></a>
-    <a href="#" class="social-link tk" title="TikTok"><svg viewBox="0 0 16 16"><path d="M9 0h1.98c.144.715.54 1.617 1.235 2.512C12.895 3.389 13.797 4 15 4v2c-1.753 0-3.07-.814-4-1.829V11a5 5 0 1 1-5-5v2a3 3 0 1 0 3 3V0Z"/></svg></a>
+    <a href="https://www.tiktok.com/@importodo.cyg?is_from_webapp=1&sender_device=pc" class="social-link tk" title="TikTok"><svg viewBox="0 0 16 16"><path d="M9 0h1.98c.144.715.54 1.617 1.235 2.512C12.895 3.389 13.797 4 15 4v2c-1.753 0-3.07-.814-4-1.829V11a5 5 0 1 1-5-5v2a3 3 0 1 0 3 3V0Z"/></svg></a>
 </div>`;
+
+// ===== PERFILES DE FACEBOOK (mini ventana) =====
+// Para cambiar nombre, enlace o foto de un perfil, editá esta lista.
+// "photo" = foto de perfil. "fallback" = foto de respaldo si la principal no carga.
+const fbProfiles = [
+    { name: 'Claudiay Guille Sena',      url: 'https://www.facebook.com/claudiayguillesena',      photo: 'https://graph.facebook.com/claudiayguillesena/picture?type=large',     fallback: 'https://scontent.faep39-1.fna.fbcdn.net/v/t39.30808-6/539126420_10229012879096452_7674393760978820260_n.jpg?stp=dst-jpg_tt6&cstp=mx870x870&ctp=s870x870&_nc_cat=101&_nc_map=urlgen_bucketless&ccb=1-7&_nc_sid=6ee11a&_nc_eui2=AeGjKt9fUq8QkbzDpAyFBhUX_bQ5J95DK5f9tDkn3kMrl5hrHMSUs8DqCV05it-_q8w&_nc_ohc=pg0mjWwz9yQQ7kNvwFjXpp3&_nc_oc=AdpJ16mSViW31ryk6IPTsETyz3SOuIGMrlR8NvaySOtyDqNgXcku2y8I3RqcL76hJQUbQ_FAT27XA5b0ppvkQk0w&_nc_zt=23&_nc_ht=scontent.faep39-1.fna&_nc_gid=Na1hHr6MW4CFukr14WXXgQ&_nc_ss=7c3a8&oh=00_AQX_dmUK7ULxPLkIU4VIZ-kw9VjN_Hj67IecVWgNAhs0Zw&oe=6B235C92' },
+    { name: 'Importodo CyG',      url: 'https://www.facebook.com/importodocyg/',     photo: 'https://graph.facebook.com/importodocyg/picture?type=large',     fallback: 'importodocyg-logo.jpg' },
+    { name: 'Importodo CyG x Mayor', url: 'https://www.facebook.com/ClauyGuilleSena/',  photo: 'https://graph.facebook.com/ClauyGuilleSena/picture?type=large',  fallback: '' }
+];
+
+function fbMenuHTML() {
+    var chev = '<svg class="fb-chev" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><polyline points="9 18 15 12 9 6"/></svg>';
+    return '<div class="fb-menu" role="menu">' + fbProfiles.map(function(p, i) {
+        return '<a class="fb-item" role="menuitem" href="' + p.url + '" target="_blank" rel="noopener noreferrer">' +
+            '<span class="fb-avatar"><img src="' + p.photo + '" alt="" loading="lazy" referrerpolicy="no-referrer" onerror="fbImgErr(this,' + i + ')"></span>' +
+            '<span class="fb-name">' + p.name + '<small>Facebook</small></span>' + chev + '</a>';
+    }).join('') + '</div>';
+}
+
+function fbImgErr(img, i) {
+    var p = fbProfiles[i];
+    if (p.fallback && !img.dataset.tried) { img.dataset.tried = '1'; img.src = p.fallback; return; }
+    var av = img.parentNode;
+    if (av) { av.textContent = (p.name || '?').charAt(0); av.classList.add('fb-initial'); }
+}
+
+function closeFbMenus() {
+    document.querySelectorAll('.fb-wrap.open').forEach(function(w) {
+        w.classList.remove('open');
+        var b = w.querySelector('button'); if (b) b.setAttribute('aria-expanded', 'false');
+    });
+}
+
+function toggleFbMenu(btn, e) {
+    if (e) e.stopPropagation();
+    var wrap = btn.closest('.fb-wrap');
+    if (!wrap) return;
+    var willOpen = !wrap.classList.contains('open');
+    closeFbMenus();
+    if (!willOpen) return;
+    var menu = wrap.querySelector('.fb-menu');
+    menu.style.marginLeft = '0px';
+    // mantiene la ventanita dentro de la pantalla (o de la tarjeta de Contacto, que recorta lo que sobra)
+    var wr = wrap.getBoundingClientRect();
+    var box = btn.closest('.contact-info');
+    var minL = box ? box.getBoundingClientRect().left + 8 : 8;
+    var maxR = box ? box.getBoundingClientRect().right - 8 : window.innerWidth - 8;
+    var left = wr.left + wr.width / 2 - menu.offsetWidth / 2;
+    var shift = 0;
+    if (left < minL) shift = minL - left;
+    else if (left + menu.offsetWidth > maxR) shift = maxR - (left + menu.offsetWidth);
+    menu.style.marginLeft = shift + 'px';
+    wrap.classList.add('open');
+    btn.setAttribute('aria-expanded', 'true');
+}
+document.addEventListener('click', function(e) { if (!e.target.closest('.fb-wrap')) closeFbMenus(); });
+document.addEventListener('keydown', function(e) { if (e.key === 'Escape') closeFbMenus(); });
 
 const aboutSocialHTML = `
 <div class="social-links-grid" style="justify-content:center;">
     <a href="https://www.instagram.com/clauyguillesenaimportodocyg/" target="_blank" rel="noopener noreferrer" class="social-icon-link instagram magnetic" title="Instagram">
         <svg viewBox="0 0 448 512"><path fill="currentColor" d="M224.1 141c-63.6 0-114.9 51.3-114.9 114.9s51.3 114.9 114.9 114.9S339 319.5 339 255.9 287.7 141 224.1 141zm0 189.6c-41.1 0-74.7-33.5-74.7-74.7s33.5-74.7 74.7-74.7 74.7 33.5 74.7 74.7-33.6 74.7-74.7 74.7zm146.4-194.3c0 14.9-12 26.8-26.8 26.8-14.9 0-26.8-12-26.8-26.8s12-26.8 26.8-26.8 26.8 12 26.8 26.8zm76.1 27.2c-1.7-35.9-9.9-67.7-36.2-93.9-26.2-26.2-58-34.4-93.9-36.2-37-2.1-147.9-2.1-184.9 0-35.8 1.7-67.6 9.9-93.9 36.1s-34.4 58-36.2 93.9c-2.1 37-2.1 147.9 0 184.9 1.7 35.8 9.9 67.6 36.1 93.9s58 34.4 93.9 36.2c37 2.1 147.9 2.1 184.9 0 35.9-1.7 67.7-9.9 93.9-36.2 26.2-26.2 34.4-58 36.2-93.9 2.1-37 2.1-147.8 0-184.8zM398.8 388c-7.8 19.6-22.9 34.7-42.6 42.6-29.5 11.7-99.5 9-132.1 9s-102.7 2.6-132.1-9c-19.6-7.8-34.7-22.9-42.6-42.6-11.7-29.5-9-99.5-9-132.1s-2.6-102.7 9-132.1c7.8-19.6 22.9-34.7 42.6-42.6 29.5-11.7 99.5-9 132.1-9s102.7-2.6 132.1 9c19.6 7.8 34.7 22.9 42.6 42.6 11.7 29.5 9 99.5 9 132.1s2.7 102.7-9 132.1z"/></svg>
     </a>
-    <a href="https://www.facebook.com/importodocyg" target="_blank" rel="noopener noreferrer" class="social-icon-link facebook magnetic" title="Facebook">
-        <svg viewBox="0 0 512 512"><path fill="currentColor" d="M504 256C504 119 393 8 256 8S8 119 8 256c0 123.78 90.69 226.38 209.25 245.47V332.69h-57.3V256h57.3v-58.46c0-56.74 33.82-88.08 85.24-88.08 24.63 0 50.36 4.4 50.36 4.4v55.35h-28.36c-28.12 0-36.87 17.46-36.87 35.35V256h62.47l-10 76.69h-52.47V501.47C413.31 482.38 504 379.78 504 256z"/></svg>
+    <div class="fb-wrap">
+        <button type="button" class="social-icon-link facebook magnetic" title="Facebook" aria-haspopup="true" aria-expanded="false" onclick="toggleFbMenu(this, event)">
+            <svg viewBox="0 0 512 512"><path fill="currentColor" d="M504 256C504 119 393 8 256 8S8 119 8 256c0 123.78 90.69 226.38 209.25 245.47V332.69h-57.3V256h57.3v-58.46c0-56.74 33.82-88.08 85.24-88.08 24.63 0 50.36 4.4 50.36 4.4v55.35h-28.36c-28.12 0-36.87 17.46-36.87 35.35V256h62.47l-10 76.69h-52.47V501.47C413.31 482.38 504 379.78 504 256z"/></svg>
+        </button>
+        ${fbMenuHTML()}
+    </div>
+    <a href="https://www.facebook.com/marketplace/profile/1526433613/" target="_blank" rel="noopener noreferrer" class="social-icon-link marketplace magnetic" title="Marketplace">
+        <svg viewBox="0 0 24 24"><path fill="currentColor" d="M4 4h16l2 5a3 3 0 0 1-5 2.1 3 3 0 0 1-5 0 3 3 0 0 1-5 0A3 3 0 0 1 2 9l2-5zm1 9.2c.33.1.66.15 1 .15V20h12v-6.65c.34 0 .67-.05 1-.15V21a1 1 0 0 1-1 1H6a1 1 0 0 1-1-1v-7.8z"/></svg>
     </a>
-    <a href="#" target="_blank" rel="noopener noreferrer" class="social-icon-link tiktok magnetic" title="TikTok">
+    <a href="https://www.tiktok.com/@importodo.cyg?is_from_webapp=1&sender_device=pc" target="_blank" rel="noopener noreferrer" class="social-icon-link tiktok magnetic" title="TikTok">
         <svg viewBox="0 0 448 512"><path fill="currentColor" d="M448 209.91a210.06 210.06 0 0 1-122.77-39.25v178.72c0 101.71-83.03 184.71-185.31 184.71S4.31 451.12 4.31 349.4s83.03-184.71 185.31-184.71a189.62 189.62 0 0 1 34.2 3.1v113.6a88.18 88.18 0 0 0-34.2-6.1c-49.11 0-88.1 39-88.1 88.1s38.99 88.1 88.1 88.1 88.1-39 88.1-88.1V0h111.6a102.66 102.66 0 0 0 20.8 4.8 102.62 102.62 0 0 0 10.9 1.4 102.13 102.13 0 0 0 10.1.7 101.32 101.32 0 0 0 12.1-.5h.1v112a101.57 101.57 0 0 1-72.7-32.19l.17 38.31a209.73 209.73 0 0 1 122.77 39.25v76.23z"/></svg>
     </a>
 </div>`;
@@ -3029,8 +3219,7 @@ function navigate(section, opts) {
     const hero = document.getElementById('heroSection');
     hero.style.display = section === 'home' ? 'block' : 'none';
     document.getElementById('mobileMenu').classList.remove('open');
-    document.getElementById('menuIcon').style.display = 'block';
-    document.getElementById('closeIcon').style.display = 'none';
+    document.querySelector('.mobile-toggle').classList.remove('menu-open');
     updateNavActive();
     renderSection();
     window.scrollTo(0, 0);
@@ -3042,8 +3231,7 @@ function navigate(section, opts) {
 function toggleMobile() {
     const menu = document.getElementById('mobileMenu');
     const isOpen = menu.classList.toggle('open');
-    document.getElementById('menuIcon').style.display = isOpen ? 'none' : 'block';
-    document.getElementById('closeIcon').style.display = isOpen ? 'block' : 'none';
+    document.querySelector('.mobile-toggle').classList.toggle('menu-open', isOpen);
 }
 
 function updateNavActive() {
@@ -3055,6 +3243,9 @@ function updateNavActive() {
     const mobileBtns = document.querySelectorAll('.mobile-menu button');
     if (idx !== undefined && desktopBtns[idx]) desktopBtns[idx].classList.add('active');
     if (idx !== undefined && idx < 4 && mobileBtns[idx]) mobileBtns[idx].classList.add('active');
+    var cb = document.querySelector('.mobile-cart-btn'); if (cb) cb.classList.toggle('active', currentSection === 'cart');
+    var tg = document.querySelector('.mobile-toggle'); if (tg) tg.classList.toggle('active', ['about', 'help', 'contact'].indexOf(currentSection) > -1);
+    var lg = document.querySelector('.navbar-logo'); if (lg) lg.classList.toggle('active', currentSection === 'home' || currentSection === 'detail');
 }
 
 // viewProduct defined below
@@ -4612,7 +4803,9 @@ document.addEventListener('touchend', function() {
 
 // ===== INIT =====
 updateCartBadge();
+agregarCategorias();
 renderSection();
+sincronizarProductos();
 
 // Scroll-to-top: show only on home section when scrolled > 400px
 window.addEventListener('scroll', function() {
