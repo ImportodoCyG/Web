@@ -85,6 +85,34 @@ h3{font-size:14px;margin:18px 0 8px}
 .barra{height:6px;border-radius:9px;background:#0a0a0c;margin-top:6px}
 svg{width:100%;background:#fff;border-radius:14px}
 @media(min-width:900px){.wrap{max-width:1100px}#lista{grid-template-columns:repeat(4,1fr);gap:24px}.item img{height:176px}}
+/* avisos */
+#aviso{display:flex;align-items:center;gap:10px;text-align:left;bottom:78px;padding:10px 12px;border-radius:99px;background:#0a0a0ee6;backdrop-filter:blur(20px) saturate(200%);-webkit-backdrop-filter:blur(20px) saturate(200%);border:1px solid #ffffff33;box-shadow:inset 0 1px 0 #fff5,0 12px 32px #0005;animation:pildora .45s cubic-bezier(.34,1.5,.64,1)}
+#aviso.sale{animation:sale .25s ease forwards}
+#aviso i{flex:none;width:26px;height:26px;border-radius:50%;display:grid;place-items:center;font-style:normal;font-weight:600;background:#ff3b30}
+#aviso.ok i{background:#25d366}
+#aviso span{flex:1}
+#aviso button{padding:6px 14px;background:#fff;color:#000}
+@keyframes pildora{from{opacity:0;transform:translateY(30px) scale(.7)}}
+@keyframes sale{to{opacity:0;transform:translateY(16px) scale(.9)}}
+/* venta */
+#venta{text-align:center;width:min(360px,92vw)}
+#venta img{width:110px;height:110px;object-fit:contain;background:#fff;border-radius:16px}
+#venta input{text-align:center;font-size:28px;font-weight:600}
+#venta .row{margin-top:14px}
+.tilde{width:84px;height:84px;margin:8px auto;background:#25d366;border-radius:50%;animation:pop .5s cubic-bezier(.34,1.6,.64,1)}
+.tilde path{stroke-dasharray:40;stroke-dashoffset:40;animation:traza .4s .25s ease forwards}
+@keyframes pop{from{transform:scale(0)}}
+@keyframes traza{to{stroke-dashoffset:0}}
+@media(prefers-reduced-motion:reduce){.tilde path{stroke-dashoffset:0}}
+.qty span.salto{animation:salto .4s cubic-bezier(.34,1.6,.64,1)}
+@keyframes salto{50%{transform:scale(1.6)}}
+.cant{justify-content:center;gap:18px}
+.cant button{width:48px;height:48px;padding:0;font-size:24px}
+.cant b{font-size:30px;min-width:44px}
+.total{font-size:18px;font-weight:600;margin-top:10px}
+.der{text-align:right}
+.sube{color:#12823b;font-weight:600}
+.baja{color:#c81e14;font-weight:600}
 </style>
 </head>
 <body>
@@ -138,6 +166,7 @@ svg{width:100%;background:#fff;border-radius:14px}
   <div id="datos"></div>
   <button class="sec" id="salir" style="margin-top:18px">Cerrar sesión</button>
 </dialog>
+<dialog id="venta"></dialog>
 <div id="aviso" role="status" hidden></div>
 
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.120.0/dist/umd/supabase.js"></script>
@@ -150,12 +179,20 @@ const src = u => /^(https?:|data:)/.test(u) ? u : '../' + u;
 const plano = s => s.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '');
 let productos = [], costos = {}, actual = null, reloj;
 
-function aviso(texto) {
+function aviso(texto, tipo = 'error', accion) {
   const a = $('aviso');
   // dentro de la ficha abierta, para que no quede tapado
   (document.querySelector('dialog[open]') || document.body).appendChild(a);
-  a.textContent = texto; a.hidden = false;
-  clearTimeout(reloj); reloj = setTimeout(() => a.hidden = true, 3500);
+  a.innerHTML = `<i>${tipo === 'ok' ? '✓' : '!'}</i><span>${esc(texto)}</span>`;
+  if (accion) {
+    const btn = document.createElement('button');
+    btn.type = 'button'; btn.textContent = accion.texto;
+    btn.onclick = () => { a.hidden = true; accion.hacer(); };
+    a.appendChild(btn);
+  }
+  a.className = tipo; a.hidden = true; void a.offsetWidth; a.hidden = false;
+  clearTimeout(reloj);
+  reloj = setTimeout(() => { a.classList.add('sale'); reloj = setTimeout(() => a.hidden = true, 250); }, accion ? 7000 : 3500);
 }
 function ok({ data, error }) { if (error) throw error; return data; }
 
@@ -218,13 +255,14 @@ $('lista').onclick = async e => {
   const p = productos.find(x => x.id == fila.dataset.id);
   const boton = e.target.closest('button');
   if (!boton) return abrir(p);
-  if ('vender' in boton.dataset) return vender(p, boton);
+  if ('vender' in boton.dataset) return vender(p);
   boton.disabled = true;
   // solo guarda si el otro teléfono no cambió la cantidad mientras tanto
   const { data, error } = await db.from('productos').update({ cantidad: p.cantidad + Number(boton.dataset.d) })
     .eq('id', p.id).eq('cantidad', p.cantidad).select();
   if (error || !data.length) { aviso(error ? error.message : 'La cantidad cambió en otro teléfono. Ya la actualicé, probá de nuevo.'); return cargar(); }
   p.cantidad = data[0].cantidad; pintar();
+  tarjetas.get(p.id).nodo.querySelector('.qty span').classList.add('salto');
   boton.disabled = p.cantidad === 0 && boton.dataset.d < 0;
 };
 
@@ -250,15 +288,85 @@ function verFoto(u) { $('vista').hidden = !u; if (u) $('vista').src = u; }
 $('form').elements.img.oninput = e => verFoto(e.target.value.trim() && src(e.target.value.trim()));
 $('form').elements.foto.onchange = e => { if (e.target.files[0]) verFoto(URL.createObjectURL(e.target.files[0])); };
 
-async function vender(p, boton) {
-  const precio = prompt('Vender 1 de "' + p.nombre + '"\nPrecio de venta:', p.precio);
-  if (precio === null) return;
-  if (!/^\d+$/.test(precio.trim())) return aviso('Escribí el precio solo con números.');
-  boton.disabled = true;
-  const { error } = await db.rpc('vender', { p_id: p.id, p_precio: Number(precio) });
-  boton.disabled = false;
-  if (error) aviso('No se pudo registrar: ' + error.message); else aviso('Venta registrada');
-  cargar();
+function vender(p) {
+  const v = $('venta');
+  v.innerHTML = `<form>
+    <img src="${esc(src(p.img))}" alt="">
+    <h2>${esc(p.nombre)}</h2>
+    <div class="row cant"><button type="button" class="sec" data-c="-1" aria-label="Una menos">−</button><b>1</b><button type="button" class="sec" data-c="1" aria-label="Una más">+</button></div>
+    <small>Hay ${p.cantidad} en stock</small>
+    <label>Precio por unidad<input name="precio" type="number" min="0" step="1" inputmode="numeric" value="${p.precio}" required></label>
+    <p class="total"></p>
+    <div class="row"><button type="button" class="sec grow cancelar">Cancelar</button><button class="grow confirmar">Confirmar venta</button></div>
+  </form>`;
+  const f = v.querySelector('form');
+  let n = 1;
+  const total = () => {
+    f.querySelector('.cant b').textContent = n;
+    f.querySelector('.total').textContent = 'Total: ' + pesos(n * Number(f.precio.value));
+    f.querySelector('[data-c="-1"]').disabled = n <= 1;
+    f.querySelector('[data-c="1"]').disabled = n >= p.cantidad;
+  };
+  f.querySelectorAll('[data-c]').forEach(b => b.onclick = () => { n += Number(b.dataset.c); total(); });
+  f.precio.oninput = total; total();
+  f.querySelector('.cancelar').onclick = () => v.close();
+  f.onsubmit = async e => {
+    e.preventDefault();
+    const precio = Number(f.precio.value), ok_ = f.querySelector('.confirmar');
+    ok_.disabled = true; ok_.textContent = 'Registrando…';
+    let hechas = 0, error;
+    // una venta por unidad, así las estadísticas cuentan bien
+    while (hechas < n && !error) {
+      ({ error } = await db.rpc('vender', { p_id: p.id, p_precio: precio }));
+      if (!error) hechas++;
+    }
+    if (!hechas) { ok_.disabled = false; ok_.textContent = 'Confirmar venta'; return aviso('No se pudo registrar: ' + error.message); }
+    navigator.vibrate?.(30);
+    await cargar();
+    const quedan = productos.find(x => x.id === p.id)?.cantidad ?? 0;
+    const resto = quedan === 0 ? 'Era la última unidad: ahora figura por pedido' : quedan === 1 ? 'Queda 1 unidad' : `Quedan ${quedan} unidades`;
+    v.close();
+    const deshacerVenta = { texto: 'Deshacer', hacer: () => deshacer(p.id, precio, hechas) };
+    if (error) return aviso(`Solo se registraron ${hechas} de ${n}. Revisá el stock.`, 'error', deshacerVenta);
+    aviso(`${hechas} × ${pesos(precio)}. ${resto}.`, 'ok', deshacerVenta);
+    festejar(precio * hechas, resto);
+  };
+  v.showModal();
+}
+// tilde animado, se cierra solo
+function festejar(precio, resto) {
+  const v = $('venta');
+  v.innerHTML = `<svg class="tilde" viewBox="0 0 48 48" aria-hidden="true"><path d="M13 25l8 8 15-17" fill="none" stroke="#fff" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/></svg>
+    <h2>¡Venta registrada!</h2><p><b>${pesos(precio)}</b><br>${resto}</p>`;
+  v.showModal();
+  // el aviso queda dentro de la ventana para poder tocar Deshacer
+  v.appendChild($('aviso'));
+  setTimeout(() => { document.body.appendChild($('aviso')); v.close(); }, 1600);
+}
+async function deshacer(id, precio, n) {
+  const { data, error } = await db.from('ventas').select('id').eq('producto_id', id).eq('precio', precio).order('fecha', { ascending: false }).limit(n);
+  if (error || !data.length) return aviso('No se pudo deshacer. Anulá la venta desde Estadísticas.');
+  for (const x of data) {
+    const r = await db.rpc('anular', { p_venta: x.id });
+    if (r.error) { await cargar(); return aviso('No se pudo anular todo. Revisá Estadísticas.'); }
+  }
+  await cargar(); aviso(n === 1 ? 'Venta anulada, la unidad volvió al stock' : `Venta anulada, ${n} unidades volvieron al stock`, 'ok');
+}
+// hoy y esta semana contra el período anterior
+function comparar(v) {
+  const hace = d => { const f = new Date(); f.setDate(f.getDate() - d); return dia(f); };
+  const suma = (desde, hasta) => {
+    const l = v.filter(x => dia(x.fecha) >= hace(desde) && dia(x.fecha) <= hace(hasta));
+    return { total: l.reduce((s, x) => s + x.precio, 0), n: l.length };
+  };
+  const fila = (nombre, a, antes, ref) => {
+    const d = antes && a.total - antes.total;
+    const cambio = !antes ? '' : d === 0 ? `Igual que ${ref}` : `<span class="${d > 0 ? 'sube' : 'baja'}">${d > 0 ? '▲' : '▼'} ${pesos(Math.abs(d))}</span> vs. ${ref}`;
+    return `<div class="fila row"><span class="grow"><b>${nombre}</b><br>${a.n} ${a.n === 1 ? 'unidad' : 'unidades'}</span><span class="der"><b>${pesos(a.total)}</b><br>${cambio}</span></div>`;
+  };
+  return fila('Hoy', suma(0, 0), suma(1, 1), 'ayer') +
+    fila('Últimos 7 días', suma(6, 0), suma(13, 7), 'los 7 anteriores') +
+    fila('Últimos 30 días', suma(29, 0));
 }
 
 const pesos = n => '$' + n.toLocaleString('es-AR');
@@ -284,6 +392,8 @@ async function estadisticas() {
     $('datos').innerHTML = `
       <div class="cifras"><div>Vendido<b>${pesos(total)}</b></div><div>Ganancia<b>${pesos(ganancia)}</b></div><div>Unidades<b>${v.length}</b></div></div>
       ${v.length > conCosto.length ? `<small>${v.length - conCosto.length} ventas sin costo cargado no suman a la ganancia.</small>` : ''}
+      <h3>Comparación</h3>
+      ${comparar(v)}
       <h3>Ventas por día (máximo ${pesos(Math.max(...porDia))})</h3>
       <svg viewBox="0 0 320 120" role="img" aria-label="Ventas por día"><polyline points="${puntos}" fill="none" stroke="#0a0a0c" stroke-width="2.5" stroke-linejoin="round"/></svg>
       <h3>Los 5 más vendidos</h3>
@@ -340,7 +450,7 @@ async function subir(archivo) {
 $('form').onsubmit = async e => {
   e.preventDefault();
   const f = e.target;
-  $('guardar').disabled = true;
+  $('guardar').disabled = true; $('guardar').textContent = 'Guardando…';
   try {
     const d = {
       nombre: f.nombre.value.trim(), precio: Number(f.precio.value), oferta: f.oferta.checked,
@@ -358,16 +468,16 @@ $('form').onsubmit = async e => {
     ok(await (f.costo.value === ''
       ? db.from('costos').delete().eq('producto_id', guardado.id)
       : db.from('costos').upsert({ producto_id: guardado.id, costo: Number(f.costo.value) })));
-    $('ficha').close(); aviso('Guardado'); await cargar();
+    $('ficha').close(); aviso('Guardado', 'ok'); await cargar();
   } catch (err) { aviso('No se pudo guardar: ' + err.message); }
-  $('guardar').disabled = false;
+  $('guardar').disabled = false; $('guardar').textContent = 'Guardar';
 };
 
 $('borrar').onclick = async () => {
   if (!confirm('¿Borrar "' + actual.nombre + '"? No se puede deshacer.')) return;
   const { error } = await db.from('productos').delete().eq('id', actual.id);
   if (error) return aviso('No se pudo borrar: ' + error.message);
-  $('ficha').close(); aviso('Borrado'); cargar();
+  $('ficha').close(); aviso('Borrado', 'ok'); cargar();
 };
 
 $('copia').onclick = async () => {
