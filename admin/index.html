@@ -113,6 +113,31 @@ svg{width:100%;background:#fff;border-radius:14px}
 .der{text-align:right}
 .sube{color:#12823b;font-weight:600}
 .baja{color:#c81e14;font-weight:600}
+/* estadísticas */
+#stats{width:min(980px,96vw);height:92vh;padding:0;background:#f5f5f7;overscroll-behavior:contain}
+.cab{position:sticky;top:0;z-index:3;padding:14px 16px 10px;background:#f5f5f7d9;backdrop-filter:blur(18px) saturate(180%);-webkit-backdrop-filter:blur(18px) saturate(180%);border-bottom:1px solid #0000000f}
+.cuerpo{padding:12px 16px 20px}
+#cerrarStats{width:40px;height:40px;padding:0}
+.tabs{display:flex;gap:4px;margin-top:10px;padding:4px;background:#e4e4e8;border-radius:99px}
+.tabs button{flex:1;background:none;border:0;box-shadow:none;color:#1d1d1f}
+.tabs button.activa{background:#0a0a0c;color:#fff}
+.kpis{display:grid;grid-template-columns:repeat(2,1fr);gap:10px;margin-bottom:8px}
+.kpi,.caja{background:#fff;border-radius:18px;padding:14px;box-shadow:0 4px 16px #0000000d}
+.kpi b{display:block;font-size:24px;margin:2px 0}
+.kpi small,#detalle,.ejes{color:#737373;font-size:12px}
+.caja{margin-top:12px;min-width:0}
+.caja h3{margin:0 0 8px}
+.graf{display:flex;align-items:flex-end;gap:3px;height:150px;margin-top:8px}
+.graf button{flex:1;min-width:0;padding:0;height:max(4px,var(--h));border-radius:6px 6px 2px 2px;border:0;box-shadow:none;transform-origin:bottom;animation:crece .5s cubic-bezier(.34,1.3,.64,1)}
+.graf button:hover,.graf button:focus{background:#25d366}
+@keyframes crece{from{transform:scaleY(0)}}
+.puesto{display:flex;align-items:center;gap:10px;padding:8px 0;border-top:1px solid #0000000d;font-size:13px}
+.puesto img,.puesto i{flex:none;width:40px;height:40px;object-fit:contain;border-radius:10px;background:#f5f5f7}
+.scroll{max-height:320px;overflow-y:auto}
+h4{font-size:12px;color:#737373;margin-top:8px;text-transform:capitalize}
+.chip{padding:3px 10px;border-radius:99px;background:#fff1cc;font-size:12px;font-weight:600;white-space:nowrap}
+.chip.rojo{background:#ffe0de;color:#c81e14}
+@media(min-width:760px){.kpis{grid-template-columns:repeat(4,1fr)}.cols{display:grid;grid-template-columns:1fr 1fr;gap:0 12px}}
 </style>
 </head>
 <body>
@@ -162,9 +187,12 @@ svg{width:100%;background:#fff;border-radius:14px}
 </form>
 </dialog>
 <dialog id="stats">
-  <div class="row"><h2 class="grow">Estadísticas (30 días)</h2><button class="sec" id="cerrarStats">Cerrar</button></div>
-  <div id="datos"></div>
-  <button class="sec" id="salir" style="margin-top:18px">Cerrar sesión</button>
+  <div class="cab">
+    <div class="row"><h2 class="grow">Estadísticas</h2><button class="sec" id="cerrarStats" aria-label="Cerrar">✕</button></div>
+    <div class="tabs" id="tabs"><button data-p="1">Hoy</button><button data-p="7">7 días</button><button data-p="30">30 días</button></div>
+  </div>
+  <div class="cuerpo"><div id="datos"></div>
+  <button class="sec" id="salir" style="margin-top:18px">Cerrar sesión</button></div>
 </dialog>
 <dialog id="venta"></dialog>
 <div id="aviso" role="status" hidden></div>
@@ -352,59 +380,73 @@ async function deshacer(id, precio, n) {
   }
   await cargar(); aviso(n === 1 ? 'Venta anulada, la unidad volvió al stock' : `Venta anulada, ${n} unidades volvieron al stock`, 'ok');
 }
-// hoy y esta semana contra el período anterior
-function comparar(v) {
-  const hace = d => { const f = new Date(); f.setDate(f.getDate() - d); return dia(f); };
-  const suma = (desde, hasta) => {
-    const l = v.filter(x => dia(x.fecha) >= hace(desde) && dia(x.fecha) <= hace(hasta));
-    return { total: l.reduce((s, x) => s + x.precio, 0), n: l.length };
-  };
-  const fila = (nombre, a, antes, ref) => {
-    const d = antes && a.total - antes.total;
-    const cambio = !antes ? '' : d === 0 ? `Igual que ${ref}` : `<span class="${d > 0 ? 'sube' : 'baja'}">${d > 0 ? '▲' : '▼'} ${pesos(Math.abs(d))}</span> vs. ${ref}`;
-    return `<div class="fila row"><span class="grow"><b>${nombre}</b><br>${a.n} ${a.n === 1 ? 'unidad' : 'unidades'}</span><span class="der"><b>${pesos(a.total)}</b><br>${cambio}</span></div>`;
-  };
-  return fila('Hoy', suma(0, 0), suma(1, 1), 'ayer') +
-    fila('Últimos 7 días', suma(6, 0), suma(13, 7), 'los 7 anteriores') +
-    fila('Últimos 30 días', suma(29, 0));
-}
-
-const pesos = n => '$' + n.toLocaleString('es-AR');
-const dia = f => new Date(f).toLocaleDateString('en-CA');
-async function traerVentas() {
-  const desde = new Date(); desde.setHours(0, 0, 0, 0); desde.setDate(desde.getDate() - 29);
-  return ok(await db.from('ventas').select('*').gte('fecha', desde.toISOString()).order('fecha', { ascending: false }));
-}
+let ventas = [], periodo = 7;
+const hace = d => { const f = new Date(); f.setDate(f.getDate() - d); return f; };
+const suma = l => l.reduce((s, x) => s + x.precio, 0);
+const gana = l => l.reduce((s, x) => s + (x.costo === null ? 0 : x.precio - x.costo), 0);
+const entre = (desde, hasta) => ventas.filter(x => dia(x.fecha) >= dia(hace(desde)) && dia(x.fecha) <= dia(hace(hasta)));
 async function estadisticas() {
-  try {
-    const v = await traerVentas();
-    const total = v.reduce((s, x) => s + x.precio, 0);
-    const conCosto = v.filter(x => x.costo !== null);
-    const ganancia = conCosto.reduce((s, x) => s + x.precio - x.costo, 0);
-    const dias = [...Array(30)].map((_, i) => { const d = new Date(); d.setDate(d.getDate() - 29 + i); return dia(d); });
-    const porDia = dias.map(d => v.filter(x => dia(x.fecha) === d).reduce((s, x) => s + x.precio, 0));
-    const max = Math.max(1, ...porDia);
-    const puntos = porDia.map((n, i) => `${10 + i * 300 / 29},${110 - n / max * 90}`).join(' ');
-    const cuenta = {};
-    v.forEach(x => { const k = x.producto_id ?? x.nombre; cuenta[k] ??= { id: x.producto_id, nombre: x.nombre, n: 0 }; cuenta[k].n++; });
-    const orden = Object.values(cuenta).sort((a, b) => b.n - a.n);
-    const reponer = orden.map(x => ({ ...x, p: productos.find(p => p.id === x.id) })).filter(x => x.p && x.p.cantidad <= 2);
-    $('datos').innerHTML = `
-      <div class="cifras"><div>Vendido<b>${pesos(total)}</b></div><div>Ganancia<b>${pesos(ganancia)}</b></div><div>Unidades<b>${v.length}</b></div></div>
-      ${v.length > conCosto.length ? `<small>${v.length - conCosto.length} ventas sin costo cargado no suman a la ganancia.</small>` : ''}
-      <h3>Comparación</h3>
-      ${comparar(v)}
-      <h3>Ventas por día (máximo ${pesos(Math.max(...porDia))})</h3>
-      <svg viewBox="0 0 320 120" role="img" aria-label="Ventas por día"><polyline points="${puntos}" fill="none" stroke="#0a0a0c" stroke-width="2.5" stroke-linejoin="round"/></svg>
-      <h3>Los 5 más vendidos</h3>
-      ${orden.slice(0, 5).map(x => `<div class="fila">${esc(x.nombre)} (${x.n})<div class="barra" style="width:${x.n / orden[0].n * 100}%"></div></div>`).join('') || '<p>Todavía no hay ventas.</p>'}
-      <h3>Conviene reponer</h3>
-      ${reponer.map(x => `<div class="fila">${esc(x.nombre)}: quedan ${x.p.cantidad}, se vendieron ${x.n}</div>`).join('') || '<p>Nada urgente.</p>'}
-      <h3>Últimas ventas</h3>
-      ${v.slice(0, 10).map(x => `<div class="fila row"><span class="grow">${esc(x.nombre)}<br>${pesos(x.precio)}, ${new Date(x.fecha).toLocaleDateString('es-AR')}</span><button class="sec" data-anular="${x.id}">Anular</button></div>`).join('')}`;
-  } catch (e) { $('datos').textContent = 'No se pudieron cargar las ventas: ' + e.message; }
+  try { ventas = await traerVentas(); pintarStats(true); }
+  catch (e) { $('datos').textContent = 'No se pudieron cargar las ventas: ' + e.message; }
 }
-$('verStats').onclick = () => { $('datos').textContent = 'Cargando…'; $('stats').showModal(); estadisticas(); };
+function pintarStats(animar) {
+  document.querySelectorAll('#tabs button').forEach(b => b.classList.toggle('activa', Number(b.dataset.p) === periodo));
+  const v = entre(periodo - 1, 0), antes = entre(periodo * 2 - 1, periodo);
+  const ref = periodo === 1 ? 'ayer' : `${periodo} días antes`;
+  const kpi = (nombre, n, previo, plata) => {
+    const d = n - previo;
+    const cambio = !d ? `igual que ${ref}` : `<span class="${d > 0 ? 'sube' : 'baja'}">${d > 0 ? '▲' : '▼'} ${plata ? pesos(Math.abs(d)) : Math.abs(d)}</span> vs. ${ref}`;
+    return `<div class="kpi"><small>${nombre}</small><b data-n="${n}" data-plata="${plata ? 1 : ''}">${plata ? pesos(n) : n}</b><small>${cambio}</small></div>`;
+  };
+  const ticket = l => l.length ? Math.round(suma(l) / l.length) : 0;
+  // en "Hoy" el gráfico muestra la semana, para tener contra qué comparar
+  const largo = periodo === 30 ? 30 : 7;
+  const barras = [...Array(largo)].map((_, i) => {
+    const f = hace(largo - 1 - i), l = ventas.filter(x => dia(x.fecha) === dia(f));
+    return { total: suma(l), n: l.length, texto: f.toLocaleDateString('es-AR', { weekday: 'short', day: 'numeric' }) };
+  });
+  const max = Math.max(1, ...barras.map(x => x.total));
+  const cuenta = {};
+  v.forEach(x => { const c = cuenta[x.producto_id ?? x.nombre] ??= { id: x.producto_id, nombre: x.nombre, n: 0, total: 0 }; c.n++; c.total += x.precio; });
+  const orden = Object.values(cuenta).sort((a, b) => b.n - a.n);
+  const foto = id => { const p = productos.find(p => p.id === id); return p ? `<img src="${esc(src(p.img))}" alt="">` : '<i></i>'; };
+  const vendidos = new Set(ventas.map(x => x.producto_id));
+  const reponer = productos.filter(p => vendidos.has(p.id) && p.cantidad <= 2).sort((a, b) => a.cantidad - b.cantidad);
+  const stock = productos.reduce((s, p) => ({ n: s.n + p.cantidad, venta: s.venta + p.cantidad * p.precio, costo: s.costo + p.cantidad * (costos[p.id] ?? 0) }), { n: 0, venta: 0, costo: 0 });
+  const sinCosto = v.filter(x => x.costo === null).length;
+  let fecha = '';
+  $('datos').innerHTML = `
+    <div class="kpis">${kpi('Vendido', suma(v), suma(antes), true)}${kpi('Ganancia', gana(v), gana(antes), true)}${kpi('Unidades', v.length, antes.length)}${kpi('Promedio por unidad', ticket(v), ticket(antes), true)}</div>
+    ${sinCosto ? `<small>${sinCosto} ventas sin costo cargado no suman a la ganancia.</small>` : ''}
+    <section class="caja"><h3>Ventas por día</h3><p id="detalle">Tocá o pasá el mouse por una barra</p>
+      <div class="graf">${barras.map(x => `<button type="button" style="--h:${x.total / max * 100}%" data-info="${x.texto}: ${pesos(x.total)} · ${x.n} u." aria-label="${x.texto}: ${pesos(x.total)}"></button>`).join('')}</div>
+      <div class="row ejes"><small class="grow">${barras[0].texto}</small><small>hoy</small></div></section>
+    <div class="cols">
+      <section class="caja"><h3>Más vendidos</h3>${orden.slice(0, 5).map(x => `<div class="puesto">${foto(x.id)}<div class="grow">${esc(x.nombre)}<div class="barra" style="width:${x.n / orden[0].n * 100}%"></div></div><span class="der"><b>${x.n} u.</b><br>${pesos(x.total)}</span></div>`).join('') || '<p>Sin ventas en este período.</p>'}</section>
+      <section class="caja"><h3>Conviene reponer</h3><div class="scroll">${reponer.map(p => `<div class="puesto">${foto(p.id)}<span class="grow">${esc(p.nombre)}</span><span class="chip ${p.cantidad ? '' : 'rojo'}">${p.cantidad ? 'Quedan ' + p.cantidad : 'Agotado'}</span></div>`).join('') || '<p>Nada urgente.</p>'}</div></section>
+      <section class="caja"><h3>Últimas ventas</h3><div class="scroll">${v.slice(0, 20).map(x => {
+        const d = new Date(x.fecha).toLocaleDateString('es-AR', { weekday: 'long', day: 'numeric', month: 'short' });
+        const titulo = d === fecha ? '' : `<h4>${fecha = d}</h4>`;
+        return `${titulo}<div class="puesto">${foto(x.producto_id)}<span class="grow">${esc(x.nombre)}<br><b>${pesos(x.precio)}</b></span><button class="sec" data-anular="${x.id}">Anular</button></div>`;
+      }).join('') || '<p>Sin ventas en este período.</p>'}</div></section>
+      <section class="caja"><h3>Tu stock hoy</h3><div class="puesto"><span class="grow">Unidades</span><b>${stock.n}</b></div><div class="puesto"><span class="grow">Valor a precio de venta</span><b>${pesos(stock.venta)}</b></div><div class="puesto"><span class="grow">Costo cargado</span><b>${pesos(stock.costo)}</b></div></section>
+    </div>`;
+  if (animar && !matchMedia('(prefers-reduced-motion: reduce)').matches) contar();
+}
+// los números suben desde cero
+function contar() {
+  const els = [...$('datos').querySelectorAll('[data-n]')];
+  let inicio;
+  const paso = t => {
+    inicio ??= t;
+    const k = Math.min(1, (t - inicio) / 600), e = 1 - (1 - k) ** 3;
+    els.forEach(el => { const n = Math.round(el.dataset.n * e); el.textContent = el.dataset.plata ? pesos(n) : n; });
+    if (k < 1) requestAnimationFrame(paso);
+  };
+  requestAnimationFrame(paso);
+}
+$('tabs').onclick = e => { const b = e.target.closest('[data-p]'); if (b) { periodo = Number(b.dataset.p); pintarStats(true); } };
+$('datos').onpointerover = $('datos').onfocusin = e => { if (e.target.dataset.info) $('detalle').textContent = e.target.dataset.info; };
 $('cerrarStats').onclick = () => $('stats').close();
 $('datos').onclick = async e => {
   const b = e.target.closest('[data-anular]');
