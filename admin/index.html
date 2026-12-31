@@ -380,6 +380,12 @@ async function deshacer(id, precio, n) {
   }
   await cargar(); aviso(n === 1 ? 'Venta anulada, la unidad volvió al stock' : `Venta anulada, ${n} unidades volvieron al stock`, 'ok');
 }
+const pesos = n => '$' + n.toLocaleString('es-AR');
+const dia = f => new Date(f).toLocaleDateString('en-CA');
+async function traerVentas() {
+  const desde = new Date(); desde.setHours(0, 0, 0, 0); desde.setDate(desde.getDate() - 59);
+  return ok(await db.from('ventas').select('*').gte('fecha', desde.toISOString()).order('fecha', { ascending: false }));
+}
 let ventas = [], periodo = 7;
 const hace = d => { const f = new Date(); f.setDate(f.getDate() - d); return f; };
 const suma = l => l.reduce((s, x) => s + x.precio, 0);
@@ -447,6 +453,7 @@ function contar() {
 }
 $('tabs').onclick = e => { const b = e.target.closest('[data-p]'); if (b) { periodo = Number(b.dataset.p); pintarStats(true); } };
 $('datos').onpointerover = $('datos').onfocusin = e => { if (e.target.dataset.info) $('detalle').textContent = e.target.dataset.info; };
+$('verStats').onclick = () => { $('datos').textContent = 'Cargando…'; $('stats').showModal(); estadisticas(); };
 $('cerrarStats').onclick = () => $('stats').close();
 $('datos').onclick = async e => {
   const b = e.target.closest('[data-anular]');
